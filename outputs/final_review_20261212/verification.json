@@ -1,0 +1,60 @@
+{
+  "utc": "2026-12-11T19:18:13.347745+00:00",
+  "software_tests": {
+    "command": "/home/CNS2025331827/docs/bc+rl_RSS/.venv_isaacsim/bin/python -m pytest -q tests",
+    "exit_code": 0,
+    "output": "2 passed in 5.24s",
+    "session_id": 93302
+  },
+  "guidance_sha256": {
+    "AGENTS.md": "ae43882e5284ce9b9065c7905925e6e5899f6c30e5bfbfad708a9fb5390963e6",
+    "docs/play2perfect/STATUS.md": "b9f356d7f57a5cd13c1888d0a02110a3d593a888ec1c10d2ca7409271c9db81c",
+    "docs/play2perfect/BUILD.md": "2f65980c9c24da360128aee2f424daeccc00d23d3a7d4d3ecd47769036830ea1",
+    "docs/play2perfect/TASKS.md": "8d2283bac1390dd8a374e1ea9a7594a98d1c3aa991cd4571ec15aa4176514806",
+    "docs/play2perfect/OBSERVATIONS.md": "bc4d92c22f0ed355b472b5525317758c8aa4dc4e92e0d48879cd91a9e217d355",
+    "docs/play2perfect/METHODS.md": "a5bd2bd04b33fa04ef5ca562d9fe37f17e3a0127affe5e0752c414a8fb0b7354",
+    "docs/play2perfect/EVALUATION.md": "1d0ac6f3d4148975b12f001096245822abd78e0d542d4367b3bfd5835405b84b",
+    "docs/play2perfect/ARCHITECTURE.md": "a705997f7d18a59b85c481191138a6af38a42e2520228ba555765f9b597f3f06"
+  },
+  "freeze_integrity": {
+    "status": "passed",
+    "frozen_files_checked": 861,
+    "checkpoint_hashes_checked": 4,
+    "episodes_per_condition": 32,
+    "paired_seed_list_equal": true,
+    "all_actions_and_videos_present": true,
+    "native_results": [
+      {
+        "run": "035_final_baseline_n32",
+        "control_steps": 17001,
+        "resets": 64,
+        "native_successes": 0,
+        "native_timeouts": 28,
+        "native_terminated": 4,
+        "wall_s_through_storage": 647.7842658569571
+      },
+      {
+        "run": "036_final_grasp_only_n32",
+        "control_steps": 16432,
+        "resets": 64,
+        "native_successes": 0,
+        "native_timeouts": 27,
+        "native_terminated": 5,
+        "wall_s_through_storage": 653.2867476959946
+      },
+      {
+        "run": "038_final_full_learned_retry_n32",
+        "control_steps": 16652,
+        "resets": 64,
+        "native_successes": 0,
+        "native_timeouts": 27,
+        "native_terminated": 5,
+        "wall_s_through_storage": 567.0893246660125
+      }
+    ],
+    "startup_failure_retained": "037",
+    "note": "Integrity checks do not establish physical success or historical protocol equivalence."
+  },
+  "guidance_overrides": [],
+  "archive_verification": "Recorded separately in delivery.json after archive creation."
+}

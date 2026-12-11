@@ -3,3 +3,10 @@ vendor/
 __pycache__/
 *.pyc
 .venv/
+
+# Private local evidence archives; textual review is versioned.
+outputs/final_review_20261212/*.tar.gz
+outputs/final_review_20261212/*.bundle
+outputs/final_review_20261212/archive_manifest.json
+outputs/final_review_20261212/delivery.json
+outputs/final_review_20261212/archive.sha256

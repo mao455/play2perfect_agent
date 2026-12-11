@@ -1,0 +1,13 @@
+{
+  "control_steps_min": 280803,
+  "control_steps_max": 280833,
+  "physics_steps_observed_known": 547190,
+  "resets": 1066,
+  "optimizer_updates": 560,
+  "wall_s_known": 10657.539349107887,
+  "complete_episodes": 530,
+  "native_successes": 0,
+  "episode_scope": "Only rows with native_success/success fields count as environment episodes; offline RGB audit rows are excluded.",
+  "physics_scope": "Only explicitly recorded physics steps are summed; startup/internal reset physics may be unmeasured.",
+  "scope": "Receipted runs only; excludes currently running work. Wall seconds summed process receipts, not exclusive GPU hours. Some receipts exclude final file compression."
+}

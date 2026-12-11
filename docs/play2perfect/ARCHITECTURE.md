@@ -1,8 +1,7 @@
-# 实际接口
+# 实际接口与记录
 
-vendor/play2perfect只从固定Git版本提取54个环境/任务定义文件，不包含旧控制器。assets已独立复制并锁定哈希，生成USD使用临时目录；新增源码在src/p2p_agent，入口scripts/launch.py。camera_rigs.py原样保留来源哈希。
-RGBAssembly继承原生PreciseAssembly，只增加原有三个RGB相机、隐藏特权GoalViz、传感白名单和成本计数。原生reset/动作/评分/物理定义不改。环境内部仍运算原生观测和回报，但对外丢弃；step_legal只给packet和二值完整成功/终止。策略不得访问env本身。
-现已实现VisualGrasp视觉体积/FK/IK基线和对称PPO；scripts/run已实跑，scripts/run-learning已真实交互及更新。初始/训练后checkpoint、actor与critic相同白名单、6步动作保持和完整原生终止接通。逐控制步issued/completed日志保存动作、本体、成本；终态自动reset在可信层完成，部署不接成功或终止评分。
-当前train/run与eval/run尚未建立稳定默认候选，避免把未验证完整任务说成已完成。
-
-CompleteInsertion从合法RGB轮廓拟合公开L几何，以FK估计抓取附着，接入搬运、插入、撤手；并未证实成功。020增加单目孔口角点估计（原有三RGB、腕外参由FK更新）和限幅微分IK，所有估计均有不确定性，禁止当对象真值。阶段切换仅由合法观察与自身历史驱动，原生二值完整成功仅到训练器。
+vendor/play2perfect仅锁定环境/任务定义、公开资产与原相机设施；新程序在src/p2p_agent。RGBAssembly继承原生环境，只增加既有三RGB相机、隐藏GoalViz、字段白名单和成本计数。原生reset、物理、动作、评分和终止保持；内部特权观测/dense reward丢弃，策略无env引用。
+packet只有RGB、canonical qpos/qvel、控制步与自身时间；公开spec含关节限位、机器人基座、相机静态配置。step_legal向runner返回合法packet和原生完整二值成功/终止；评分不成为部署输入。FK来自公开URDF，几何估计只从RGB推导。
+VisualGrasp和CompleteInsertion决定主程序；learning.py训练113维/12维抓取残差；dexterity_learning.py训练130维/29维搬运残差，actor与critic同输入。PPO随机流独立于环境seed，保存前后模型、优化器和新运行随机流状态；历史恢复重建优化器已披露。
+逐控制步issued/completed日志记录动作、本体及成本；decisions.jsonl记录实际合法特征和动作。学习/评测视频每两控制步保存同步三视图，30fps；020后阶段切换及每60步另存原始RGB。历史基线保存更密原始RGB。006中断尾部缓冲缺口保留，不伪造补录。
+train/run为已实跑训练脚本别名；eval/run核对冻结代码、资产和权重并执行三种终测条件。记录源码快照与实际runner。process_receipt包含新运行末尾压缩；旧receipt不能默认包含。软件合同测试2项通过，只验证白名单、零残差同动作及inactive actor不更新，不证明任务成功。
