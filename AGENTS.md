@@ -1,6 +1,6 @@
 # Play2Perfect 私有自主研究协议
 
-每次开始核对祖先、根与子目录 AGENTS.md/AGENTS.override.md，再读 docs/play2perfect/STATUS.md 和 BUILD.md。本文件是新项目长期规则；runs 中快照不是生效指令。完整用户任务保存在 docs/play2perfect/REQUEST.zh-CN.txt，与本文件一起生效；用户新要求优先。本轮无祖先指导和子目录覆盖。旧 bc+rl_RSS、mani_agent 的停止、预算、任务和发布授权不迁入本项目。
+每次开始核对祖先、根与子目录 AGENTS.md/AGENTS.override.md，再读 docs/play2perfect/STATUS.md 和 docs/play2perfect/BUILD.md。本文件是新项目长期规则；runs 中快照不是生效指令。完整用户任务保存在 docs/play2perfect/REQUEST.zh-CN.txt，与本文件一起生效；用户新要求优先。本轮无祖先指导和子目录覆盖。旧 bc+rl_RSS、mani_agent 的停止、预算、任务和发布授权不迁入本项目。
 
 目标是“Play2Perfect 任务上的 Tight-Insertion 三相机 RGB＋本体协议”：先完成 Tight-Insertion 的环境接入、自主程序开发、真实 RL、冻结消融及独立评测；仅有可重复学习技能证据才推进一个后续任务的迁移。分别回答任务是否完成、RL 是否有贡献、复用是否有收益。负结果允许，但须检验关键替代解释和合理改进。
 
