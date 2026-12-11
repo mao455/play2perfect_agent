@@ -36,7 +36,17 @@ try:
   if args.mode=='probe' and k%120<60:a[:,0]=.15
   if args.mode=='probe' and k%120>=60:a[:,0]=-.15
   if policy is not None:a=policy.act(packet)
-  if policy is not None and k%30==0:print('VISUAL',policy.trace,flush=True)
+  if policy is not None and k%30==0:
+   print('VISUAL',policy.trace,flush=True)
+   from p2p_agent.vision import three_view_calibration
+   from p2p_agent.camera_rigs import renderer_pose_ros
+   predicted=three_view_calibration(env.camera_parameters(),spec,policy.kin.fk(packet['qpos'][0]))
+   actual=env.camera_parameters()
+   predicted_pose=renderer_pose_ros(predicted[2][0]['cameraViewTransform'])
+   actual_pose=renderer_pose_ros(actual[2][0]['cameraViewTransform'])
+   with (out/'camera_sync.jsonl').open('a') as f:
+    f.write(json.dumps({'step':k,'wrist_position_error_m':float(np.linalg.norm(predicted_pose[:3]-actual_pose[:3])),
+      'predicted_wrist_pose':predicted_pose.tolist(),'rendered_wrist_pose':actual_pose.tolist()})+'\n')
   if policy is not None:
    with (out/'policy_trace.jsonl').open('a') as f:f.write(json.dumps(dict(step=k,**policy.trace))+'\n')
   qs.append(packet['qpos']);vs.append(packet['qvel']);actions.append(a);frames.append(packet['camera_frame']);rgbs.append(packet['rgb'])

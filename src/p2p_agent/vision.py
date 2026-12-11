@@ -53,7 +53,7 @@ def estimate_bar(images,calibration):
         valid&=hits
     hull=xyz[valid]
     if len(hull)<12:return None
-    mu=hull.mean(0);_,_,v=np.linalg.svd(hull-mu,full_matrices=False);axis=v[0]
+    mu=hull.mean(0);_,_,v=np.linalg.svd(hull-mu,full_matrices=False);axis_3d=v[0].copy();axis=v[0].copy()
     axis[2]=0
     if np.linalg.norm(axis)<.1:return None
     axis/=np.linalg.norm(axis)
@@ -61,12 +61,12 @@ def estimate_bar(images,calibration):
     section=hull[np.abs(ts-mid)<.025]
     grasp=section.mean(0) if len(section)>3 else mu
     return {'center':grasp,'axis':axis,'voxels':len(hull),'span':np.ptp(ts),
-        'area':[b['area'] for b in blobs],'z_low':float(np.quantile(hull[:,2],.05)),'z_high':float(np.quantile(hull[:,2],.95))}
+        'area':[b['area'] for b in blobs],'z_low':float(np.quantile(hull[:,2],.05)),'z_high':float(np.quantile(hull[:,2],.95)),'cloud_rgb':hull,'axis_3d':axis_3d}
 
 
 def dark_hole_candidates(rgb,calibration):
     x=rgb.astype(float);gray=x.mean(-1)
-    mask=(gray<100)&((x.max(-1)-x.min(-1))<25)
+    mask=(gray<150)&((x.max(-1)-x.min(-1))<25)
     labs,n=label(mask);p,k,v=projection(calibration);result=[]
     inv=np.linalg.inv(v);eye=inv[:3,3]
     for j in range(1,n+1):
@@ -84,7 +84,7 @@ def dark_hole_candidates(rgb,calibration):
         ring=gray[max(0,lo[1]-3):hi[1]+4,max(0,lo[0]-3):hi[0]+4]
         contrast=np.quantile(ring,.8)-gray[yy,xx].mean()
         if contrast<25:continue
-        result.append({'uv':uv,'area':len(xx),'contrast':contrast})
+        result.append({'uv':uv,'area':len(xx),'contrast':contrast,'bbox':np.r_[lo,hi]})
     return result
 
 def estimate_hole(images,calibration):
@@ -100,3 +100,29 @@ def estimate_hole(images,calibration):
     if not choices:return None
     error,xyz,a,b=min(choices,key=lambda x:x[0])
     return {'opening_center':xyz,'reprojection_error_px':error,'candidate_pairs':len(choices)}
+
+def three_view_calibration(calibration,spec,frames):
+    """Wrist optical extrinsics derived exclusively from public mount and encoder FK."""
+    import copy
+    c=copy.deepcopy(calibration);mount=spec['rig']['wrist']
+    t=np.eye(4);t[:3,3]=mount['pos_parent_m'];q=np.array(mount['quat_parent_ros_wxyz'])
+    t[:3,:3]=Rotation.from_quat(q[[1,2,3,0]]).as_matrix()
+    world_from_ros=frames['iiwa14_link_7']@t
+    world_from_gl=world_from_ros@np.diag([1.,-1.,-1.,1.])
+    c[2][0]['cameraViewTransform']=np.linalg.inv(world_from_gl).T.reshape(-1).tolist()
+    return c
+
+def estimate_bar_three(images,calibration):
+    candidates=[]
+    for pair in [(0,1),(0,2),(1,2)]:
+        e=estimate_bar([images[i] for i in pair],[calibration[i] for i in pair])
+        if e is None or not(.17<e['span']<.35) or not(100<e['voxels']<5000):continue
+        # Confidence is based on visible reconstructed volume/extent, not success or truth.
+        e['pair']=pair
+        e['confidence']=min(e['voxels']/1500,1.)*min(e['span']/.23,1.)
+        candidates.append(e)
+    if not candidates:return None
+    best=max(candidates,key=lambda e:e['confidence'])
+    best['pair_centers']=[e['center'].tolist() for e in candidates]
+    best['pair_disagreement_m']=float(max(np.linalg.norm(e['center']-best['center']) for e in candidates))
+    return best
