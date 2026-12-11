@@ -1,0 +1,18 @@
+{
+  "name": "RGB_hull_contact_PPO_v3",
+  "train_seed": 72,
+  "env_seed_start": 1111000,
+  "decisions": 4096,
+  "decision_hold_steps": 6,
+  "batch_decisions": 512,
+  "epochs": 4,
+  "minibatch": 128,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "lr": 0.0003,
+  "actor_and_critic": "same RGB/qpos/qvel/own base action/stage/time features",
+  "prohibited_fields": false,
+  "reward": "RGB/FK proximity + conservative lower-hull relative-height proxy + native binary full success",
+  "deployment_success_input": false,
+  "method_claim": "unverified"
+}
