@@ -1,3 +1,18 @@
+# 本轮新增入口（2026-12-12）
+
+已实跑：`scripts/run-direct` 的 collect/native eval/native train；`scripts/distill_direct.py`、`scripts/distill_cartesian.py`；合法记录重计和动作反事实审计。Cartesian 在线执行、双候选交接与局部课程仍未完成验证，不能据入口存在称已通过。
+
+```bash
+cd /home/CNS2025331827/docs/play2perfect_agent
+scripts/run-direct --out runs/repro_direct_native_NEW --mode eval --episodes 8 --env-seed 1210000 --checkpoint runs/044_direct_ppo_pilot_s101/after.pt
+/home/CNS2025331827/docs/bc+rl_RSS/.venv_isaacsim/bin/python scripts/audit_direct_action_change.py runs/044_direct_ppo_pilot_s101
+python scripts/summarize_direct.py
+```
+
+所有实验输出必须新目录；实际运行源码复制到各自 source 并记录哈希，vendor只读链接到本项目锁定资产。新默认独立actor为122合法特征→29原生命令，131特征→28物理命令的Cartesian改进另标。`--warmup-steps`训练课程尚待实跑，禁止用于正式原生评测。
+
+以下旧入口保持历史可复现：
+
 # 来源、依赖与实测入口
 
 项目 /home/CNS2025331827/docs/play2perfect_agent。来源 /home/CNS2025331827/docs/bc+rl_RSS，origin mao455/bcrl_visualTactile，upstream kushal2000/play2perfect；HEAD 2bfe82e5b5e06afa27fb216979068af56b860f01。来源预存未提交修改保留，结束时git status与初始快照一致。没有写入旧项目或修改共享依赖。

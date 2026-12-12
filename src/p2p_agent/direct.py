@@ -23,12 +23,13 @@ class Tracker:
     def reset(self):
         self.last_action=np.zeros(29); self.estimate=None; self.estimate_tick=-1000
         self.last_frame=None; self.tick=0; self.reference=[]; self.window=deque(maxlen=12)
-        self.origin=None; self.z0=None; self.stable=False; self.fresh=False; self.max_lift=0.
+        self.origin=None; self.minimum_wrist_z=float('inf'); self.z0=None; self.stable=False; self.fresh=False; self.max_lift=0.
         self.previous_potential=0.; self.trace={}; self.last_reward_key=None; self.ever_stable=False
 
     def update(self, packet):
         q=packet['qpos'][0].astype(float); self.fk=self.kin.fk(q); self.wrist=self.fk['iiwa14_link_7']
         self.grip=(self.wrist@np.r_[0.,-.08,.235,1.])[:3]
+        self.minimum_wrist_z=min(self.minimum_wrist_z,float(self.wrist[2,3]))
         if self.origin is None:self.origin=self.wrist[:3,3].copy()
         key=tuple(np.asarray(packet['camera_frame']).ravel().tolist())
         self.fresh=False
@@ -39,7 +40,8 @@ class Tracker:
                 self.estimate=e; self.estimate_tick=self.tick
                 if self.tick<=60:self.reference.append(e['z_low'])
                 if self.reference:self.z0=float(np.median(self.reference))
-                self.window.append((self.tick,e['z_low'],e['center']-self.grip,self.wrist[:3,3].copy()))
+                local_center=self.wrist[:3,:3].T@(e['center']-self.wrist[:3,3])
+                self.window.append((self.tick,e['z_low'],local_center,self.wrist[:3,3].copy()))
             else:self.window.clear()
         age=self.tick-self.estimate_tick
         lift=0. if self.estimate is None or self.z0 is None else self.estimate['z_low']-self.z0
@@ -47,12 +49,12 @@ class Tracker:
         stable=(len(recent)==6 and recent[-1][0]-recent[0][0]>=30 and age<=6
                 and self.tick>60 and min(x[1]-self.z0 for x in recent)>.035
                 and np.max(np.std([x[2] for x in recent],axis=0))<.018
-                and self.wrist[2,3]-self.origin[2]>.025)
+                and self.wrist[2,3]-self.minimum_wrist_z>.025)
         self.stable=bool(stable); self.ever_stable|=self.stable
         if age<=6:self.max_lift=max(self.max_lift,lift)
         self.trace={'fresh_estimate':bool(self.fresh and age==0),'estimate_tick':self.estimate_tick,
                     'estimate_age_steps':age,'lift_proxy_m':float(lift),'stable_proxy':self.stable,
-                    'window_unique_frames':len(recent),'reference_ready':len(self.reference)>=3,
+                    'window_unique_frames':len(recent),'reference_ready':len(self.reference)>=3,'wrist_rise_from_observed_min_m':float(self.wrist[2,3]-self.minimum_wrist_z),
                     'center_rgb':None if self.estimate is None else self.estimate['center'].tolist()}
         self.tick+=1
         return self.trace
@@ -89,11 +91,11 @@ class Tracker:
 
 
 class DirectActorCritic(nn.Module):
-    def __init__(self,n):
-        super().__init__(); self.feature_dim=n
-        self.actor=nn.Sequential(nn.Linear(n,256),nn.Tanh(),nn.Linear(256,256),nn.Tanh(),nn.Linear(256,29))
+    def __init__(self,n,action_dim=29):
+        super().__init__(); self.feature_dim=n; self.action_dim=action_dim
+        self.actor=nn.Sequential(nn.Linear(n,256),nn.Tanh(),nn.Linear(256,256),nn.Tanh(),nn.Linear(256,action_dim))
         self.critic=nn.Sequential(nn.Linear(n,256),nn.Tanh(),nn.Linear(256,128),nn.Tanh(),nn.Linear(128,1))
-        self.logstd=nn.Parameter(torch.full((29,),-1.8))
+        self.logstd=nn.Parameter(torch.full((action_dim,),-1.8))
         nn.init.zeros_(self.actor[-1].weight);nn.init.zeros_(self.actor[-1].bias)
     def distribution(self,x):return torch.distributions.Normal(self.actor(x),self.logstd.clamp(-3.5,-.5).exp())
     def value(self,x):return self.critic(x).squeeze(-1)
@@ -110,7 +112,7 @@ class TransportB:
         self.limits=np.asarray(spec['joint_limits_rad']);self.reset()
     def reset(self):
         self.hole=None;self.attachment=None;self.hand=None;self.active=False;self.stage='shadow'
-        self.phase=0;self.settled=0;self.trace={};self.last_action=None;self.initial_distance=None
+        self.phase=0;self.settled=0;self.trace={};self.last_action=None;self.initial_distance=None;self.stage_start=0;self.settled_since=None;self.initial_object_rotation=None
     def observe_action(self,action):self.last_action=np.asarray(action).reshape(29).copy()
     def release(self):self.active=False;self.attachment=None;self.hand=None;self.stage='shadow';self.settled=0
     def act(self,packet,tracker):
@@ -125,11 +127,16 @@ class TransportB:
         if not self.active and tracker.trace['fresh_estimate'] and e is not None and tracker.trace['lift_proxy_m']>.025:
             fit=fit_lpeg(e['cloud_rgb'])
             if fit is not None and fit['fit_rmse_m']<.016:
-                self.attachment=np.linalg.inv(w)@fit['transform'];self.hand=hold[7:].copy()
+                self.attachment=np.linalg.inv(w)@fit['transform'];self.hand=hold[7:].copy();self.initial_object_rotation=fit['transform'][:3,:3].copy()
         ready=(self.attachment is not None and self.hole is not None and tracker.trace['estimate_age_steps']<=12)
         if not ready:
             self.trace={'ready':False,'stage':self.stage,'hole_visible':self.hole is not None};return hold
+        self.phase=max(0,tracker.tick-1-self.stage_start)
         obj=np.eye(4);obj[:3,:3]=Rotation.from_euler('y',-np.pi/2).as_matrix()
+        # Begin B with translation at the observed grasp orientation; then align.
+        current_object=w@self.attachment
+        if self.stage in ('shadow','carry') and np.linalg.norm(current_object[:2,3]-self.hole[:2])>.035:
+            obj[:3,:3]=self.initial_object_rotation
         obj[:3,3]=self.hole+[0,0,.076 if self.stage=='insert' else .126]
         target=obj@np.linalg.inv(self.attachment)
         if self.stage=='insert':
@@ -142,9 +149,12 @@ class TransportB:
         hold[:7]=np.clip(vel/.15,-1,1);hold[7:]=self.hand
         dist=float(np.linalg.norm(target[:3,3]-w[:3,3])); angle=float(np.linalg.norm(err[3:])/2)
         if self.active:
-            self.phase+=1;self.settled=self.settled+1 if dist<.014 and angle<.1 else 0
-            if self.stage=='carry' and self.settled>=20:self.stage='insert';self.phase=0;self.settled=0
-            elif self.stage=='insert' and self.settled>=35:self.stage='retract';self.phase=0
+            inside=dist<.014 and angle<.1 and np.linalg.norm(current_object[:2,3]-self.hole[:2])<=.035
+            if inside and self.settled_since is None:self.settled_since=tracker.tick-1
+            if not inside:self.settled_since=None
+            self.settled=0 if self.settled_since is None else tracker.tick-1-self.settled_since
+            if self.stage=='carry' and self.settled>=20:self.stage='insert';self.stage_start=tracker.tick-1;self.settled_since=None
+            elif self.stage=='insert' and self.settled>=35:self.stage='retract';self.stage_start=tracker.tick-1;self.settled_since=None
         if self.stage=='retract':hold[7:]=np.clip(2*(0-self.limits[7:,0])/(self.limits[7:,1]-self.limits[7:,0])-1,-1,1)
         self.trace={'ready':True,'stage':self.stage,'target_distance_m':dist,'target_angle_rad':angle,'hole_rgb':self.hole.tolist()}
         return hold
@@ -153,7 +163,7 @@ class TransportB:
 class Handoff:
     def __init__(self,mode):self.mode=mode;self.reset()
     def reset(self):
-        self.owner='A';self.start=None;self.bridge=None;self.events=[];self.bad=0;self.takeover_tick=None;self.start_wrist=None;self.start_distance=None;self.valid_after=0;self.post_success=False;self.ever_stable=False
+        self.owner='A';self.start=None;self.bridge=None;self.events=[];self.bad=0;self.takeover_tick=None;self.start_wrist=None;self.start_distance=None;self.valid_after=0;self.post_success=False;self.ever_stable=False;self.start_object=None;self.start_object_goal_distance=None;self.attempts=[];self.current_attempt=None
     def select(self,a,b,tracker,policy_b):
         self.ever_stable|=tracker.stable
         ready=policy_b.trace.get('ready',False)
@@ -162,19 +172,32 @@ class Handoff:
         if self.mode=='none':trigger=False
         tick=tracker.tick-1
         if self.owner=='A' and trigger:
-            self.owner='B';self.start=tick;self.bridge=tracker.last_action.copy();policy_b.active=True;policy_b.stage='carry'
+            self.owner='B';self.start=tick;self.bridge=tracker.last_action.copy();policy_b.active=True;policy_b.stage='carry';policy_b.stage_start=tick
             self.takeover_tick=tick;self.start_wrist=tracker.wrist[:3,3].copy();self.start_distance=policy_b.trace.get('target_distance_m')
+            self.start_object=None if tracker.estimate is None else tracker.estimate['center'].copy()
+            self.start_object_goal_distance=None if self.start_object is None or policy_b.hole is None else float(np.linalg.norm(self.start_object-(policy_b.hole+np.array([0.,0.,.126]))))
             self.events.append({'event':'takeover','step':tick,'mode':self.mode,'lift':lift,'stable':tracker.stable,'candidate_delta':float(np.linalg.norm(a-b))})
+            self.current_attempt={'step':tick,'outcome':'pending','fresh_observations':0,'stable_observations':0}
+            self.attempts.append(self.current_attempt)
         if self.owner=='B':
+            if tracker.trace['fresh_estimate']:
+                self.current_attempt['fresh_observations']+=1;self.current_attempt['stable_observations']+=int(tracker.stable)
             # Distinct new bad estimates, or a timed sensor/geometry outage.
             if tracker.trace['fresh_estimate']:self.bad=self.bad+1 if lift<.015 else 0
             if self.bad>=2 or age>30:
                 self.events.append({'event':'recover','step':tick,'reason':'low_lift' if self.bad>=2 else 'unobserved'})
+                self.current_attempt.update(outcome='recovery_after_proxy_progress' if self.current_attempt['outcome']=='confirmed_proxy' else 'recovery',end_step=tick)
                 self.owner='A';self.bad=0;policy_b.release();self.valid_after=0
                 return a,'A_recovery'
             if tick-self.start>=30 and tracker.stable and self.start_distance is not None:
                 progress=self.start_distance-policy_b.trace.get('target_distance_m',self.start_distance)
-                if progress>.02 and np.linalg.norm(tracker.wrist[:3,3]-self.start_wrist)>.02:self.post_success=True
+                object_progress=(0. if self.start_object_goal_distance is None or tracker.estimate is None else self.start_object_goal_distance-float(np.linalg.norm(tracker.estimate['center']-(policy_b.hole+np.array([0.,0.,.126])))))
+                object_motion=(0. if self.start_object is None or tracker.estimate is None else float(np.linalg.norm(tracker.estimate['center']-self.start_object)))
+                if progress>.02 and object_progress>.015 and object_motion>.02 and np.linalg.norm(tracker.wrist[:3,3]-self.start_wrist)>.02:
+                    self.post_success=True
+                    if self.current_attempt['outcome']=='pending':
+                        self.current_attempt.update(outcome='confirmed_proxy',confirmation_step=tick,object_progress_m=object_progress,object_motion_m=object_motion)
+                        self.events.append({'event':'post_stable_progress_proxy','step':tick})
             if self.mode=='continuous' and tick-self.start<18:
                 u=(tick-self.start+1)/18;s=u*u*(3-2*u)
                 return ((1-s)*self.bridge+s*b).astype(np.float32),'connector'

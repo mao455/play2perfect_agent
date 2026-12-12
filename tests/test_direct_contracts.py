@@ -15,8 +15,8 @@ def test_real_packet_cache_not_new_evidence_and_input_whitelist():
  assert len(t.window)==window and not t.stable and not t.trace['fresh_estimate']
 
 def test_handoff_rejects_stationary_agreement_and_recovers_on_loss():
- t=SimpleNamespace(stable=False,tick=101,trace={'lift_proxy_m':0.,'estimate_age_steps':0,'fresh_estimate':True},last_action=np.zeros(29),wrist=np.eye(4))
- b=SimpleNamespace(trace={'ready':True,'target_distance_m':.3},active=False,stage='shadow')
+ t=SimpleNamespace(stable=False,tick=101,trace={'lift_proxy_m':0.,'estimate_age_steps':0,'fresh_estimate':True},last_action=np.zeros(29),wrist=np.eye(4),estimate=None)
+ b=SimpleNamespace(trace={'ready':True,'target_distance_m':.3},active=False,stage='shadow',hole=None)
  b.release=lambda:setattr(b,'active',False)
  s=Handoff('continuous');z=np.zeros(29)
  assert s.select(z,z,t,b)[1]=='A'
@@ -24,3 +24,11 @@ def test_handoff_rejects_stationary_agreement_and_recovers_on_loss():
  assert s.select(z,z,t,b)[1]=='connector' and s.owner=='B'
  t.stable=False;t.trace['lift_proxy_m']=0.;t.tick+=6;s.select(z,z,t,b)
  t.tick+=6;assert s.select(z,z,t,b)[1]=='A_recovery' and not b.active
+
+def test_cartesian_native_mapping_uses_public_kinematics_only():
+ from p2p_agent.cartesian import CartesianAdapter,features
+ p=ROOT/'runs/041_collect_direct_bootstrap';s=json.loads((p/'public_spec.json').read_text());c=json.loads((p/'camera_initial.json').read_text())
+ packet=dict(np.load(p/'legal_ep0000_step0000.npz'));t=Tracker(s,c);t.update(packet);adapter=CartesianAdapter(t.kin,s['joint_limits_rad'])
+ a=adapter.command(np.zeros(28),packet['qpos'][0]);assert a.shape==(29,) and np.isfinite(a).all() and np.max(np.abs(a))<=1
+ np.testing.assert_allclose(a[:7],0,atol=1e-6)
+ assert len(features(t,packet))==131
