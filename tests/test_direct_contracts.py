@@ -40,3 +40,9 @@ def test_synergy_preserves_real_program_hand_targets():
  for native in d['actions'][::101]:
   z28=np.r_[np.zeros(6),native[7:]];z12=adapter.compress(z28)
   np.testing.assert_allclose(adapter.decode_hand(z12),native[7:],atol=1e-6)
+
+def test_truth_audit_rejected_without_frozen_eval():
+ from p2p_agent.frozen_audit import verify
+ import pytest
+ with pytest.raises(ValueError,match='preregistered'):
+  verify(SimpleNamespace(physical_audit=True,freeze=None),ROOT)

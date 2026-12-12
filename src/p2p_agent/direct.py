@@ -180,19 +180,21 @@ class TransportB:
 class Handoff:
     def __init__(self,mode):self.mode=mode;self.reset()
     def reset(self):
-        self.owner='A';self.start=None;self.bridge=None;self.events=[];self.bad=0;self.takeover_tick=None;self.start_wrist=None;self.start_distance=None;self.valid_after=0;self.post_success=False;self.ever_stable=False;self.start_object=None;self.start_object_goal_distance=None;self.attempts=[];self.current_attempt=None;self.fixed_ticks=0
+        self.owner='A';self.start=None;self.bridge=None;self.events=[];self.bad=0;self.takeover_tick=None;self.start_wrist=None;self.start_distance=None;self.valid_after=0;self.post_success=False;self.ever_stable=False;self.start_object=None;self.start_object_goal_distance=None;self.attempts=[];self.current_attempt=None;self.fixed_ticks=0;self.start_local_center=None;self.uncertain_frames=0;self.cooldown_until=0
     def select(self,a,b,tracker,policy_b):
         self.ever_stable|=tracker.stable
         ready=policy_b.trace.get('ready',False)
         lift=tracker.trace['lift_proxy_m']; age=tracker.trace['estimate_age_steps']
-        self.fixed_ticks=self.fixed_ticks+1 if ready and lift>.04 and age<=12 else 0
-        trigger=(self.fixed_ticks>=12) if self.mode=='fixed' else (ready and tracker.stable and np.linalg.norm(a[:7]-b[:7])<4.5)
+        eligible=tracker.tick-1>=self.cooldown_until
+        self.fixed_ticks=self.fixed_ticks+1 if eligible and ready and lift>.04 and age<=12 else 0
+        trigger=(self.fixed_ticks>=12) if self.mode=='fixed' else (eligible and ready and tracker.stable and tracker.trace['fresh_estimate'] and np.linalg.norm(a[:7]-b[:7])<4.5)
         if self.mode=='none':trigger=False
         tick=tracker.tick-1
         if self.owner=='A' and trigger:
             self.owner='B';self.start=tick;self.bridge=tracker.last_action.copy();policy_b.active=True;policy_b.stage='carry';policy_b.stage_start=tick
             self.takeover_tick=tick;self.start_wrist=tracker.wrist[:3,3].copy();self.start_distance=policy_b.trace.get('target_distance_m')
             self.start_object=None if tracker.estimate is None else tracker.estimate['center'].copy()
+            self.start_local_center=tracker.window[-1][2].copy() if getattr(tracker,'window',None) else None;self.uncertain_frames=0
             self.start_object_goal_distance=None if self.start_object is None or policy_b.hole is None else float(np.linalg.norm(self.start_object-(policy_b.hole+np.array([0.,0.,.126]))))
             self.events.append({'event':'takeover','step':tick,'mode':self.mode,'lift':lift,'stable':tracker.stable,'candidate_delta':float(np.linalg.norm(a-b))})
             self.current_attempt={'step':tick,'outcome':'pending','fresh_observations':0,'stable_observations':0}
@@ -201,11 +203,17 @@ class Handoff:
             if tracker.trace['fresh_estimate']:
                 self.current_attempt['fresh_observations']+=1;self.current_attempt['stable_observations']+=int(tracker.stable)
             # Distinct new bad estimates, or a timed sensor/geometry outage.
-            if tracker.trace['fresh_estimate']:self.bad=self.bad+1 if lift<.015 else 0
-            if self.bad>=2 or age>30:
-                self.events.append({'event':'recover','step':tick,'reason':'low_lift' if self.bad>=2 else 'unobserved'})
+            slip=0.
+            if tracker.trace['fresh_estimate']:
+                if self.start_local_center is not None and tracker.window:slip=float(np.linalg.norm(tracker.window[-1][2]-self.start_local_center))
+                self.bad=self.bad+1 if lift<.015 or slip>.030 else 0
+                self.uncertain_frames=self.uncertain_frames+1 if not tracker.stable else 0
+            if self.bad>=2 or age>30 or self.uncertain_frames>=6:
+                self.events.append({'event':'recover','step':tick,'reason':('relative_slip' if slip>.030 else 'low_lift') if self.bad>=2 else ('unobserved' if age>30 else 'unstable_window'),'relative_slip_proxy_m':slip,'uncertain_new_frames':self.uncertain_frames})
                 self.current_attempt.update(outcome='recovery_after_proxy_progress' if self.current_attempt['outcome']=='confirmed_proxy' else 'recovery',end_step=tick)
-                self.owner='A';self.bad=0;policy_b.release();self.valid_after=0
+                self.owner='A';self.bad=0;policy_b.release();self.valid_after=0;self.fixed_ticks=0;self.cooldown_until=tick+30
+                if slip>.030 or lift<.015:
+                    if hasattr(tracker,'lift_comotion'):tracker.lift_comotion=False
                 return a,'A_recovery'
             if tick-self.start>=30 and tracker.stable and self.start_distance is not None:
                 progress=self.start_distance-policy_b.trace.get('target_distance_m',self.start_distance)

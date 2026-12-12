@@ -7,6 +7,7 @@ p.add_argument('--episodes',type=int,default=16);p.add_argument('--decisions',ty
 p.add_argument('--action-space',choices=['native','cartesian','cartesian_synergy'],default='native')
 p.add_argument('--warmup-steps',type=int,default=0)
 p.add_argument('--reward',choices=['comotion','pinch'],default='comotion')
+p.add_argument('--freeze');p.add_argument('--condition');p.add_argument('--physical-audit',action='store_true')
 args=p.parse_args();out=Path(args.out).resolve();out.mkdir(parents=True,exist_ok=False);start=time.monotonic()
 def write(n,v):(out/n).write_text(json.dumps(v,indent=2,ensure_ascii=False,default=str))
 write('request.json',vars(args));(out/'pid').write_text(str(os.getpid()))
@@ -14,8 +15,14 @@ for folder in ['src','scripts']:shutil.copytree(ROOT/folder,out/'source'/folder,
 (out/'source/vendor').symlink_to(ROOT/'vendor',target_is_directory=True)
 write('source_provenance.json',{'files':{str(x.relative_to(out/'source')):hashlib.sha256(x.read_bytes()).hexdigest() for x in (out/'source').rglob('*') if x.is_file() and 'vendor' not in x.relative_to(out/'source').parts}})
 sys.path[:0]=[str(out/'source/src'),str(ROOT/'vendor/play2perfect')]
-env=None;video=None;updates=0;decision=0;ep=0;episode_steps=0;records=[];buffer=[];data=[];traj=[];error=False;model=None;actor_decisions=0
+env=None;video=None;updates=0;decision=0;ep=0;episode_steps=0;records=[];buffer=[];data=[];traj=[];error=False;model=None;actor_decisions=0;pool=None
 try:
+ from p2p_agent.frozen_audit import verify
+ verify(args,ROOT)
+ physics_logger=None
+ if args.physical_audit:
+  from p2p_agent.frozen_audit import PhysicalRecorder
+  physics_logger=PhysicalRecorder(out/'isolated_physical_audit.jsonl')
  import faulthandler;faulthandler.enable();faulthandler.dump_traceback_later(120,repeat=True)
  from isaaclab.app import AppLauncher
  app=AppLauncher(headless=True,enable_cameras=True,device='cpu',kit_args='--/renderer/multiGpu/enabled=false --/plugins/carb.tasking.plugin/threadCount=4 --/persistent/physics/numThreads=2 --/app/extensions/fsWatcherEnabled=false').app
@@ -45,22 +52,33 @@ try:
   torch.save({'model':model.state_dict(),'feature_dim':len(f),'optimizer':opt.state_dict(),'policy_rng_state':gen.get_state(),'decisions':decision,'updates':updates,'train_seed':args.train_seed,'protocol':'direct_command_v2','action_space':args.action_space,'actor_decisions':actor_decisions,'reward':args.reward},out/n)
   write(n+'.sha256',{'sha256':hashlib.sha256((out/n).read_bytes()).hexdigest()})
  save('before.pt');ep_return=0.;previous_action=np.zeros(29)
- while (decision<args.decisions if args.mode=='train' else ep<args.episodes):
-  if (out/'STOP').exists():break
-  warmup=episode_steps<args.warmup_steps
-  feature_wall_start=time.monotonic();f=current_features();x=torch.tensor(f)[None];actor_wall_start=time.monotonic()
+ from concurrent.futures import ThreadPoolExecutor
+ pool=ThreadPoolExecutor(max_workers=2,thread_name_prefix='independent_policy') if args.handoff!='none' else None
+ def infer_a(x,q):
+  started=time.monotonic()
   with torch.no_grad():
    dist=model.distribution(x);value=float(model.value(x)[0]);raw=dist.mean[0]
    if args.mode=='train':raw=raw+dist.stddev[0]*torch.randn(model.action_dim,generator=gen)
-   logp=float(dist.log_prob(raw[None]).sum());a=torch.tanh(raw).numpy()
-   if adapter is not None:a=adapter.command(a,packet['qpos'][0])
-  actor_wall_end=time.monotonic()
+   lp=float(dist.log_prob(raw[None]).sum());command=torch.tanh(raw).numpy()
+   if adapter is not None:command=adapter.command(command,q)
+  return raw,lp,value,command,started,time.monotonic()
+ def infer_b(observation):
+  started=time.monotonic()
+  command=bpolicy.act(observation,tracker) if args.handoff!='none' else np.zeros(29,dtype=np.float32)
+  return command,started,time.monotonic()
+ while (decision<args.decisions if args.mode=='train' else ep<args.episodes):
+  if (out/'STOP').exists():break
+  warmup=episode_steps<args.warmup_steps
+  feature_wall_start=time.monotonic();f=current_features();x=torch.tensor(f)[None]
+  # Independent computations share one immutable sensor/control-time packet.
+  if pool is not None:
+   fa=pool.submit(infer_a,x,packet['qpos'][0].copy());fb=pool.submit(infer_b,packet)
+   raw,logp,value,a,actor_wall_start,actor_wall_end=fa.result();b,b_wall_start,b_wall_end=fb.result()
+  else:
+   raw,logp,value,a,actor_wall_start,actor_wall_end=infer_a(x,packet['qpos'][0]);b,b_wall_start,b_wall_end=infer_b(packet)
   if teacher is not None:a=teacher.act(packet)[0]
-  b_wall_start=time.monotonic()
-  b=bpolicy.act(packet,tracker) if args.handoff!='none' else np.zeros(29,dtype=np.float32)
-  b_wall_end=time.monotonic()
   if teacher is not None:data.append((f.copy(),a.copy(),ep,episode_steps))
-  with (out/'decisions.jsonl').open('a') as file:file.write(json.dumps({'decision':decision,'episode':ep,'step':episode_steps,'features':f.tolist(),'raw_action':raw.tolist(),'candidate_A':a.tolist(),'candidate_B':b.tolist(),'source_camera_frame':packet['camera_frame'].tolist(),'source_time_s':packet['time_s'].tolist(),'wall_monotonic_s':time.monotonic(),'feature_wall_start':feature_wall_start,'A_wall_start':actor_wall_start,'A_wall_end':actor_wall_end,'B_wall_start':b_wall_start,'B_wall_end':b_wall_end,'rgb':tracker.trace,'B':bpolicy.trace})+'\n')
+  with (out/'decisions.jsonl').open('a') as file:file.write(json.dumps({'decision':decision,'episode':ep,'step':episode_steps,'features':f.tolist(),'raw_action':raw.tolist(),'candidate_A':a.tolist(),'candidate_B':b.tolist(),'source_camera_frame':packet['camera_frame'].tolist(),'source_time_s':packet['time_s'].tolist(),'wall_monotonic_s':time.monotonic(),'feature_wall_start':feature_wall_start,'A_wall_start':actor_wall_start,'A_wall_end':actor_wall_end,'B_wall_start':b_wall_start,'B_wall_end':b_wall_end,'candidate_compute_overlap_s':max(0.,min(actor_wall_end,b_wall_end)-max(actor_wall_start,b_wall_start)),'rgb':tracker.trace,'B':bpolicy.trace})+'\n')
   reward=0.;done=False
   if episode_steps==0:video=imageio.get_writer(out/f'episode_{ep:04d}.mp4',fps=30,macro_block_size=1)
   for hold in range(6):
@@ -77,6 +95,7 @@ try:
    with (out/'control_journal.jsonl').open('a') as file:file.write(json.dumps(issued)+'\n')
    traj.append((ep,episode_steps,packet['qpos'][0].copy(),packet['qvel'][0].copy(),a.copy(),b.copy(),action.copy(),owner))
    tracker.observe_action(action);bpolicy.observe_action(action);previous_action=action.copy()
+   if physics_logger is not None:physics_logger.record(env,ep,episode_steps)
    packet,success,term,trunc=env.step_legal(action[None]);episode_steps+=1;done=bool((term|trunc)[0]);native=bool(success[0])
    with (out/'control_journal.jsonl').open('a') as file:file.write(json.dumps({'event':'completed','control_steps':env.control_count,'resets':env.reset_count,'physics_steps':env.physics_count,'wall_s':time.monotonic()-start})+'\n')
    if not done:tracker.update(packet);r=tracker.reward(native)
@@ -116,6 +135,7 @@ except BaseException:
  error=True;(out/'error.txt').write_text(traceback.format_exc());print(traceback.format_exc(),flush=True)
  write('failure_cost.json',{'control_steps':0 if env is None else env.control_count,'resets':0 if env is None else env.reset_count,'updates':updates,'wall_s':time.monotonic()-start})
 finally:
+ if pool is not None:pool.shutdown(wait=True)
  if video is not None:video.close()
  if data:
   np.savez_compressed(out/'own_program_data.npz',features=np.stack([r[0] for r in data]),actions=np.stack([r[1] for r in data]),episode=[r[2] for r in data],step=[r[3] for r in data])
