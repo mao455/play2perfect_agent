@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+raise SystemExit("Historical batch automation disabled by current Play request; see docs/play2perfect/BUILD.md")
+#!/usr/bin/env python3
 """Reproduce a frozen final condition in a new output directory."""
 from pathlib import Path
 import argparse,json,hashlib,os

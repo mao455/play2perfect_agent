@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+raise SystemExit("Historical batch automation disabled by current Play request; see docs/play2perfect/BUILD.md")
 """Execute the registered independent test after the development pair ends."""
 from pathlib import Path
 import json,time,subprocess,os,hashlib

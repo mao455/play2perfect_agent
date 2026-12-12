@@ -1,8 +1,3 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export OMNI_KIT_ACCEPT_EULA=YES
-export PYTHONDONTWRITEBYTECODE=1
-export OMP_NUM_THREADS=2
-export OPENBLAS_NUM_THREADS=2
-export MKL_NUM_THREADS=2
-exec flock /home/CNS2025331827/docs/play2perfect_agent/runs/simulator.lock /home/CNS2025331827/docs/bc+rl_RSS/.venv_isaacsim/bin/python -u /home/CNS2025331827/docs/play2perfect_agent/scripts/launch.py "$@"
+exec /home/CNS2025331827/docs/play2perfect_agent/scripts/run-play "$@"

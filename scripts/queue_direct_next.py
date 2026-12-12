@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+raise SystemExit("Historical batch automation disabled by current Play request; see docs/play2perfect/BUILD.md")
 from pathlib import Path
 import subprocess,time,os,json
 root=Path(__file__).resolve().parents[1];os.chdir(root);p=Path('runs/048_cartesian_local_ppo_s102')

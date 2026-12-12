@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+raise SystemExit("Historical batch automation disabled by current Play request; see docs/play2perfect/BUILD.md")
 from pathlib import Path
 import subprocess,time,os,json
 ROOT=Path(__file__).resolve().parents[1];os.chdir(ROOT);p=Path('runs/054_synergy_pinch_ppo_s103')

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "${1:-}" != "--historical-replay" ]]; then echo "Historical runner disabled by default. Current entry: scripts/run-play" >&2; exit 2; fi
+shift
 export OMNI_KIT_ACCEPT_EULA=YES PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
 exec flock /home/CNS2025331827/docs/play2perfect_agent/runs/simulator.lock /home/CNS2025331827/docs/bc+rl_RSS/.venv_isaacsim/bin/python -u /home/CNS2025331827/docs/play2perfect_agent/scripts/direct_experiment.py "$@"

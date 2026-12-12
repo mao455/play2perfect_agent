@@ -1,0 +1,91 @@
+{
+  "old_runs": {
+    "054_synergy_pinch_ppo_s103": {
+      "request": {
+        "out": "runs/054_synergy_pinch_ppo_s103",
+        "mode": "train",
+        "episodes": 16,
+        "decisions": 8192,
+        "env_seed": 1203000,
+        "train_seed": 103,
+        "checkpoint": "runs/050_synergy_dagger_initial/initial.pt",
+        "handoff": "none",
+        "action_space": "cartesian_synergy",
+        "warmup_steps": 0,
+        "reward": "pinch",
+        "freeze": null,
+        "condition": null,
+        "physical_audit": false
+      },
+      "counts": {
+        "decisions": 8192,
+        "fresh_estimate_decisions": 5863,
+        "lift_comotion_decisions": 0,
+        "positive_pinch_decisions": 1159
+      },
+      "source_hashes": {
+        "src/p2p_agent/direct.py": "0f2b6117f4b61d0d0a79a36f2067100fc922ab44ab3d3312069b3f328eca6f18",
+        "src/p2p_agent/learning.py": "12747c29ba78a7ca095b1269fa2a79853e1621f85351527db03a5e0faaef4b97",
+        "scripts/direct_experiment.py": "0c6d9eb56b057612ef80f4e0d86788c026d4839894932713ffe070ab2bb575d2"
+      }
+    },
+    "065_independent_synergy_pinch_s104": {
+      "request": {
+        "out": "/home/CNS2025331827/docs/play2perfect_agent/runs/065_independent_synergy_pinch_s104",
+        "mode": "train",
+        "episodes": 16,
+        "decisions": 8192,
+        "env_seed": 1204000,
+        "train_seed": 104,
+        "checkpoint": "/home/CNS2025331827/docs/play2perfect_agent/runs/050_synergy_dagger_initial/initial.pt",
+        "handoff": "none",
+        "action_space": "cartesian_synergy",
+        "warmup_steps": 0,
+        "reward": "pinch",
+        "freeze": null,
+        "condition": null,
+        "physical_audit": false
+      },
+      "counts": {
+        "decisions": 8192,
+        "fresh_estimate_decisions": 6122,
+        "lift_comotion_decisions": 0,
+        "positive_pinch_decisions": 1047
+      },
+      "source_hashes": {
+        "src/p2p_agent/direct.py": "0f2b6117f4b61d0d0a79a36f2067100fc922ab44ab3d3312069b3f328eca6f18",
+        "src/p2p_agent/learning.py": "12747c29ba78a7ca095b1269fa2a79853e1621f85351527db03a5e0faaef4b97",
+        "scripts/direct_experiment.py": "0c6d9eb56b057612ef80f4e0d86788c026d4839894932713ffe070ab2bb575d2"
+      }
+    }
+  },
+  "sources": {
+    "upstream/main": "621459224dd3618456de273871e507e380d4dedb",
+    "dc77a6b7": "dc77a6b7b00621cef6b0607d3174d5d55f86b3c7",
+    "isaacsimenvs/tasks/play/play_env.py": {
+      "upstream_sha256": "7e30e27fd5bb23bb0dc67279e67a6066f99c2e27f08232fc0233526c7ae09dfd",
+      "locked_vendor_sha256": "cb662949c715a4c07c014ea38659ffcb6e5345e556b92919790e08cf39065300",
+      "identical": false
+    },
+    "isaacsimenvs/tasks/play/utils/reward_utils.py": {
+      "upstream_sha256": "86a0a779bca7093a25a75ab646619a4cb88877005fd4718793e8411a9ca25e6d",
+      "locked_vendor_sha256": "86a0a779bca7093a25a75ab646619a4cb88877005fd4718793e8411a9ca25e6d",
+      "identical": true
+    },
+    "isaacsimenvs/tasks/play/utils/obs_utils.py": {
+      "upstream_sha256": "79e65cb66c746156cec233ddeaa3316d040b804cfed6710db63ba6c9038cb8c8",
+      "locked_vendor_sha256": "bb7fa980f16d643d5e7c137e0a159ac7bc20933d2934958a350ad26c72dd68a5",
+      "identical": false
+    },
+    "isaacsimenvs/tasks/play/utils/reset_utils.py": {
+      "upstream_sha256": "e85fd97789f199d5ce461d40e949dfa6fe3178932c09926cd9612df4cac7e4f7",
+      "locked_vendor_sha256": "3b845d20189e508a07de68b7396fc7823437259805349230901c4a5a1906515e",
+      "identical": false
+    },
+    "isaacsimenvs/tasks/play/utils/termination_utils.py": {
+      "upstream_sha256": "19f161e890f84f389856223be83550533e26e9ae2abb736ac840d71c10b62075",
+      "locked_vendor_sha256": "19f161e890f84f389856223be83550533e26e9ae2abb736ac840d71c10b62075",
+      "identical": true
+    }
+  }
+}

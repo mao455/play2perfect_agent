@@ -1,0 +1,18 @@
+{
+  "task": "Play reusable skill pretraining; no assembly evaluation",
+  "num_envs": 6,
+  "prefix_steps": 480,
+  "episode_steps": 1800,
+  "physics_hz": 120,
+  "control_hz": 60,
+  "decision_hz": 10,
+  "tactile_history_samples": 24,
+  "rollout_horizon_decisions": 5,
+  "reward_scale_into_ppo": 1.0,
+  "gamma_per_0_1s": 0.99,
+  "gae_lambda_per_0_1s": 0.95,
+  "reward_coefficients": {"fingertip_progress_per_m": 12.0, "early_lift_progress_per_m": 40.0, "first_lift": 3.0, "hold_per_s": 0.3, "goal_progress_per_m": 20.0, "goal_bonus": 3.0, "drop": -2.0},
+  "visible_object_material_rgb_linear": [0.025, 0.12, 0.5],
+  "teacher_or_distillation": false,
+  "comparison_or_insertion_batches": false
+}

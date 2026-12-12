@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/mao455/bcrl_visualTactile",
+  "revision": "dc77a6b7b00621cef6b0607d3174d5d55f86b3c7",
+  "files": {
+    "visuotactile/models/tactile.py": {
+      "target": "src/p2p_agent/tactile.py",
+      "sha256": "50d04b5967d8aa22036211e391427ecf8734208a52e00212341f2a54555c1cce"
+    },
+    "visuotactile/kinematics.py": {
+      "target": "src/p2p_agent/tactile_fk.py",
+      "sha256": "2403948c7427c81d84b76f8f7e1818dae073e101545b545add2277fc4283a341"
+    }
+  }
+}

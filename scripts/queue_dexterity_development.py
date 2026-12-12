@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+raise SystemExit("Historical batch automation disabled by current Play request; see docs/play2perfect/BUILD.md")
 """Fixed before/after development comparison, without checkpoint selection."""
 from pathlib import Path
 import subprocess,time,json,os,hashlib

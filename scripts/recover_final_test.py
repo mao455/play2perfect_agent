@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+raise SystemExit("Historical batch automation disabled by current Play request; see docs/play2perfect/BUILD.md")
 from pathlib import Path
 import json,subprocess,os
 ROOT=Path(__file__).resolve().parents[1];freeze=ROOT/'runs/034_final_freeze';state=freeze/'execution.json'

@@ -1,10 +1,7 @@
-# 已核对任务定义与实际条件
+# 当前任务：Play 第一阶段技能
 
-注册入口 Isaacsimenvs-PreciseAssembly-Direct-v0，选择 precise_assembly.problem=tight_insertion。另有 beam_assembly_step1、beam_assembly_step2、screwing；尚未运行。
-Tight-Insertion 对应 Lpeg_matchedmass.tol0p5mm：L型主杆250×30×20mm，侧臂20×80×20mm，质量57.8g。孔碰撞体内边界X±10.5mm、Y±15.5mm，因此孔21×31mm，对应竖直杆20×30mm，每方向总间隙1mm、单侧0.5mm。孔底厚10mm，壁高50mm。这些几何间隙不同于成功阈值。
-原生 YAML：120Hz物理、decimation2、60Hz控制；29维=KUKA7＋SHARPA22。原生10秒无进展时限，因浮点dt取整实际601控制步，每次子目标成功会重置计时，不能私加全程600步截断。
-任务有预插入和最终插入两个目标，并启用撤手：插入keypoint容差0.01×1.5=15mm；撤手须keypoint误差≤0.005×1.5=7.5mm及平均指尖距物体>100mm。原生完整成功由可信层在自动reset之前记录；包括独立终测在内未观察到完整成功，不能用程序阶段冒充子目标成功；原生失败包括物体落低、手远、超时。
-reset独立随机机器人位置/速度、物体位置/朝向、桌高和孔XY；对象位置XY±0.1m、Z=桌根高+0.25±0.02m，不保证已持物。不得把自造已抓取起点当原生任务。
-作者观测列表含对象姿态、目标keypoints；本项目仅RGB和本体，原成绩不是同协议比较。没有读取作者策略或动作日志；没有获准示范输入。
+适配已锁定vendor中的Isaacsimenvs-Play-Direct-v0，公开机器人KUKA7+SHARPA22、120Hz物理/60Hz控制、三RGB保持。训练多种程序生成工具（hammer、screwdriver、marker、spatula、eraser、brush），按实际运行清单报告覆盖。随机连续6D技能目标由合法视觉状态/外部目标生成。允许桌面起点与实际执行产生的局部起点，不传递物体真值。
 
-本轮192个正式/独立确认原生回合、8个早边界探针均未观察到完整成功。每个正式新组确有32种实际初态/目标与桌高，几何资产组合仍为1；原生变化不是跨资产迁移。没有可重复有用RL技能，因此未运行其他任务的迁移实验。
+A接近、抓取、抬升；B保持、搬运、重定向，可重叠训练。当前不运行装配或迁移验收。Tight-Insertion原生reset、资产、物理和评分保留在旧适配器，历史成绩见history与outputs/direct_handoff_review_20261212。
+
+覆盖修正：官方一个类别可有多个尺寸分布，num_assets_per_type=1实际生成12个URDF，六环境按顺序只使用前六几何，不等于六类别。新场景在静态资产生成后按请求类别各取第一个几何，确保hammer、screwdriver、marker、spatula、eraser、brush都有实际环境；不按成绩/真值筛选。public_spec保存实际spawned_asset_files，旧073–079覆盖按旧生成顺序另列，不能追认。

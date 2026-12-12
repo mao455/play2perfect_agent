@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Reproduce a frozen final condition in a new output directory."""
+from pathlib import Path
+import argparse,json,hashlib,os
+ROOT=Path(__file__).resolve().parents[1]
+p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--condition',choices=['baseline','grasp_only','full_learned'],default='full_learned');p.add_argument('--episodes',type=int,default=32);p.add_argument('--env-seed',type=int,default=1160000);a=p.parse_args()
+frozen=ROOT/'runs/034_final_freeze';d=json.loads((frozen/'protocol.json').read_text());c=d['conditions'][a.condition]
+runner=ROOT/'scripts/learn_dexterity.py'
+assert hashlib.sha256(runner.read_bytes()).hexdigest()==d['runner_sha256'],'Frozen runner changed'
+for item in d['checkpoints'].values():assert hashlib.sha256((ROOT/item['path']).read_bytes()).hexdigest()==item['sha256']
+for path,digest in d['file_sha256'].items():assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,'Frozen file changed: '+path
+os.chdir(ROOT)
+cmd=[str(ROOT/'scripts/run-dexterity'),'--out',a.out,'--source-root',d['source'],'--program',d['program'],'--grasp-checkpoint',d['checkpoints'][c['grasp']]['path'],'--checkpoint',d['checkpoints'][c['dexterity']]['path'],'--decisions',str(max(10000,a.episodes*300)),'--eval-episodes',str(a.episodes),'--env-seed',str(a.env_seed)]
+os.execv(cmd[0],cmd)
