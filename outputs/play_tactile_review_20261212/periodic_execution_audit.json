@@ -1,0 +1,50 @@
+{
+  "run": "runs/086_play_random_goal_execution",
+  "planning_cycles": 100,
+  "candidate_prediction_steps": 1000,
+  "same_source_input_hash_all_equal": true,
+  "five_step_new_state_rollouts": true,
+  "single_real_command_per_control": true,
+  "reason_counts": {
+    "no_current_held_object": 100
+  },
+  "blocking_conditions": {
+    "no_current_held_object": 100,
+    "no_future_moving_connection": 100,
+    "vision_stale": 4
+  },
+  "wall_latency_s": {
+    "mean": 0.12050435349927284,
+    "max": 0.186430356989149
+  },
+  "parallel_compute_positive_cycles": 100,
+  "actual_takeovers": 0,
+  "execution_actor_input_checks": {
+    "A": {
+      "actor_output_recomputed_error": 0.0,
+      "force_input_gradient_norm": 0.00867342296987772,
+      "per_finger_gradient_norm": [
+        0.0038419682532548904,
+        0.005390163045376539,
+        0.004389692563563585,
+        0.002762838499620557,
+        0.0021239137277007103
+      ],
+      "physics_history_samples": 24,
+      "actual_force_energy": 0.0
+    },
+    "B": {
+      "actor_output_recomputed_error": 0.0,
+      "force_input_gradient_norm": 0.008644986897706985,
+      "per_finger_gradient_norm": [
+        0.005158941727131605,
+        0.0012747113360092044,
+        0.002526974305510521,
+        0.0021186047233641148,
+        0.005968429613858461
+      ],
+      "physics_history_samples": 24,
+      "actual_force_energy": 0.0
+    }
+  }
+}

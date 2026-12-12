@@ -1,0 +1,56 @@
+{
+  "scope": "normal training input replay and gradient verification; no policy evaluation comparison",
+  "run": "runs/082_play_load_validated_training",
+  "cycle": 100,
+  "checkpoint": "initial.pt; no PPO update had yet occurred in this continued run",
+  "checks": [
+    {
+      "env": 0,
+      "role": "A",
+      "recomputed_logp_error": 0.0,
+      "actor_force_gradient": 0.010537859052419662,
+      "force_energy": 0.0,
+      "physical_samples_in_actor": 24
+    },
+    {
+      "env": 1,
+      "role": "B",
+      "recomputed_logp_error": 0.0,
+      "actor_force_gradient": 0.0052116732113063335,
+      "force_energy": 8467.01171875,
+      "physical_samples_in_actor": 24
+    },
+    {
+      "env": 2,
+      "role": "A",
+      "recomputed_logp_error": 0.0,
+      "actor_force_gradient": 0.009146756492555141,
+      "force_energy": 0.0,
+      "physical_samples_in_actor": 24
+    },
+    {
+      "env": 3,
+      "role": "B",
+      "recomputed_logp_error": 0.0,
+      "actor_force_gradient": 0.0051500252448022366,
+      "force_energy": 23.746017456054688,
+      "physical_samples_in_actor": 24
+    },
+    {
+      "env": 4,
+      "role": "A",
+      "recomputed_logp_error": 0.0,
+      "actor_force_gradient": 0.007007603999227285,
+      "force_energy": 0.0,
+      "physical_samples_in_actor": 24
+    },
+    {
+      "env": 5,
+      "role": "B",
+      "recomputed_logp_error": 0.0,
+      "actor_force_gradient": 0.005076167639344931,
+      "force_energy": 5944.59912109375,
+      "physical_samples_in_actor": 24
+    }
+  ]
+}

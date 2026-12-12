@@ -1,0 +1,12 @@
+{
+  "src/p2p_agent/play_runtime.py": "d6ac083948d89d35b9817301d4e1a74646c05a1e1a071079f5f1b2303f2b7ee4",
+  "src/p2p_agent/play_vision.py": "4d919fba7a2f8f41605d5f6202316e3373f490f4045585638ea732ad8d4657cf",
+  "src/p2p_agent/play_skill.py": "7806f977ad001c92e9f87a4352bc1995fc6c96811238a0ba215036f245ed3367",
+  "src/p2p_agent/play_learning.py": "a494b9c182d76442142d2833e17320548f889ca718d9e36793af5da5bd5473e4",
+  "src/p2p_agent/play_handoff.py": "b86a2caabf271ee18e7721773dcebd2bdd7b981704d7606bab675b17ddc096a3",
+  "src/p2p_agent/tactile.py": "932576e3db16a725c3951ecc3bab18969bc27a2f86335e5745a14ff5295c2257",
+  "src/p2p_agent/tactile_fk.py": "2403948c7427c81d84b76f8f7e1818dae073e101545b545add2277fc4283a341",
+  "scripts/play_experiment.py": "177e2e252e3dcaf49d2056b6e134e13cfa50a6bb66b37e0eddeb55088f0b4e2c",
+  "scripts/run-play": "d1aa06e21d895c8d8a873972f3fcdc35fb3c6105e61719d0b244aa8b82fa2724",
+  "configs/play_skill.json": "553affbdcfc42233be5b54d374273218cd7fa818dfac3c48f81ac889a2cbca08"
+}

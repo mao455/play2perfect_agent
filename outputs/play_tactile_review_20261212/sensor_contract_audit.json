@@ -1,0 +1,153 @@
+{
+  "body_order": [
+    "left_index_DP",
+    "left_middle_DP",
+    "left_ring_DP",
+    "left_thumb_DP",
+    "left_pinky_DP"
+  ],
+  "units": "N from net_forces_w API; no extra scale",
+  "records": [
+    {
+      "file": "runs/073_play_sensor_probe/packet_0000.npz",
+      "force_shape": [
+        3,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 0,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 4.76837158203125e-07,
+      "substep_interval_s": 0.0,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/073_play_sensor_probe/packet_0090.npz",
+      "force_shape": [
+        3,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 30,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 3.5762786865234375e-07,
+      "substep_interval_s": 0.00833333332999997,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/074_play_rgb_material_probe/packet_0000.npz",
+      "force_shape": [
+        6,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 0,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 4.76837158203125e-07,
+      "substep_interval_s": 0.0,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/079_play_reward_monitored/legal_000000.npz",
+      "force_shape": [
+        6,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 60,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 5.960464477539062e-07,
+      "substep_interval_s": 0.008333333330000012,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/079_play_reward_monitored/legal_000150.npz",
+      "force_shape": [
+        6,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 60,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 4.76837158203125e-07,
+      "substep_interval_s": 0.008333333330000414,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/079_play_reward_monitored/legal_000300.npz",
+      "force_shape": [
+        6,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 60,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 4.76837158203125e-07,
+      "substep_interval_s": 0.008333333329996861,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/080_play_balanced_pad_training/legal_000000.npz",
+      "force_shape": [
+        6,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 60,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 5.960464477539062e-07,
+      "substep_interval_s": 0.008333333330000012,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/080_play_balanced_pad_training/legal_000150.npz",
+      "force_shape": [
+        6,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 60,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 5.364418029785156e-07,
+      "substep_interval_s": 0.008333333330000414,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/080_play_balanced_pad_training/legal_000300.npz",
+      "force_shape": [
+        6,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 60,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 5.960464477539062e-07,
+      "substep_interval_s": 0.008333333329996861,
+      "sample_count_per_control": 2
+    },
+    {
+      "file": "runs/080_play_balanced_pad_training/legal_000450.npz",
+      "force_shape": [
+        6,
+        2,
+        5,
+        3
+      ],
+      "valid_samples": 60,
+      "max_rotation_error_N": 0.0,
+      "max_orthogonality_error": 4.172325134277344e-07,
+      "substep_interval_s": 0.008333333330000414,
+      "sample_count_per_control": 2
+    }
+  ],
+  "all_checked_pass": true
+}

@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-12-13T00:19:25.677029+08:00",
+  "scope": "project working directories; scanner and its ancestors excluded; other projects untouched",
+  "project_jobs": [],
+  "simulator_lock_available": true,
+  "final_receipts": {
+    "085_play_random_goal_continuation": true,
+    "086_play_random_goal_execution": true
+  }
+}

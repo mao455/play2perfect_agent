@@ -1,0 +1,9 @@
+{
+  "historical_delivery": "53dfa95",
+  "historical_runtime": "443dac9",
+  "original_downstream_adapter_unchanged": true,
+  "old_protocol_sha256": "8e4714410d984f2ebd9a4c23d6e64477ef4b08f0adaf0e8aeec48bc0d6f366d1",
+  "new_task": "separate Play adapter; no insertion evaluation",
+  "frozen_vendor_files_checked": 835,
+  "changed_vendor_files": []
+}

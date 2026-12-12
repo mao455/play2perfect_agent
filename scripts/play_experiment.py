@@ -5,8 +5,10 @@ ROOT=Path(__file__).resolve().parents[1]
 defaults=json.loads((ROOT/'configs/play_skill.json').read_text())
 p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--mode',choices=['train','execute'],default='train');p.add_argument('--checkpoint')
 p.add_argument('--cycles',type=int,default=0,help='Monitoring segment, 0 runs until STOP; never a skill-completion criterion')
-p.add_argument('--num-envs',type=int,default=defaults['num_envs']);p.add_argument('--seed',type=int,default=1301000);p.add_argument('--prefix-steps',type=int,default=defaults['prefix_steps']);p.add_argument('--episode-steps',type=int,default=defaults['episode_steps'])
-a=p.parse_args();out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=False);os.environ['TMPDIR']=str(out/'tmp');(out/'tmp').mkdir();started=time.monotonic()
+p.add_argument('--num-envs',type=int,default=None);p.add_argument('--seed',type=int,default=1301000);p.add_argument('--prefix-steps',type=int,default=defaults['prefix_steps']);p.add_argument('--episode-steps',type=int,default=defaults['episode_steps'])
+a=p.parse_args()
+if a.num_envs is None:a.num_envs=defaults['execution_num_envs'] if a.mode=='execute' else defaults['num_envs']
+out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=False);os.environ['TMPDIR']=str(out/'tmp');(out/'tmp').mkdir();started=time.monotonic()
 def serial(v):
  if hasattr(v,'tolist'):return v.tolist()
  return str(v)
@@ -42,12 +44,12 @@ try:
   if prior['schema']!='play_rgb_tactile_v1' or prior['history_samples']!=HISTORY:raise ValueError('Incompatible sensor history checkpoint')
   for k in models:models[k].load_state_dict(prior['models'][k]);opts[k].load_state_dict(prior['optimizers'][k])
   if prior.get('action_adapter_version')=='pad_barycenter_v2' and prior['dynamics']['net.0.weight'].shape==dynamics.state_dict()['net.0.weight'].shape:
-   dynamics.load_state_dict(prior['dynamics']);dynamics.optimizer.load_state_dict(prior['dynamics_optimizer']);dynamics.transitions=prior['dynamics_transitions'];dynamics.fit_steps=prior['dynamics_fit_steps'];dynamics.error_ema=np.array(prior['dynamics_error_ema']);dynamics.ready=prior['dynamics_ready']
+   dynamics.load_state_dict(prior['dynamics']);dynamics.optimizer.load_state_dict(prior['dynamics_optimizer']);dynamics.transitions=prior['dynamics_transitions'];dynamics.fit_steps=prior['dynamics_fit_steps'];dynamics.error_ema=np.array(prior['dynamics_error_ema']);dynamics.object_error_window.extend(prior.get('dynamics_object_error_window',[]));dynamics.refresh_ready()
   else:write('dynamics_migration.json',{'reason':'predictive input or direct-target semantics changed; rebuilding from new lawful transitions','actor_weights_preserved':True})
   gen.set_state(prior['policy_rng']);rng.bit_generator.state=prior['numpy_rng']
  def save(name):
   value=dict(schema='play_rgb_tactile_v1',action_adapter_version='pad_barycenter_v2',models={k:m.state_dict() for k,m in models.items()},optimizers={k:o.state_dict() for k,o in opts.items()},history_samples=HISTORY,feature_dim=dim,
-    dynamics=dynamics.state_dict(),dynamics_optimizer=dynamics.optimizer.state_dict(),dynamics_transitions=dynamics.transitions,dynamics_fit_steps=dynamics.fit_steps,dynamics_error_ema=dynamics.error_ema.tolist(),dynamics_ready=dynamics.ready,
+    dynamics=dynamics.state_dict(),dynamics_optimizer=dynamics.optimizer.state_dict(),dynamics_transitions=dynamics.transitions,dynamics_fit_steps=dynamics.fit_steps,dynamics_error_ema=dynamics.error_ema.tolist(),dynamics_ready=dynamics.ready,dynamics_object_error_window=list(dynamics.object_error_window),
     policy_rng=gen.get_state(),numpy_rng=rng.bit_generator.state,cycle=cycle,optimizer_steps=updates,source_parent=a.checkpoint,
     contract={'action_target_reference':'commanded thumb/index/middle pad barycenter; xyz scales .10 .10 .06 m; 12 direct outputs','inputs':'RGB code features, q/qvel, actual actions, five normal forces with FK and time, given goal','actor_A_tactile':True,'actor_B_tactile':True,'physics_hz':120,'control_hz':60,'decision_hz':10})
   tmp=out/(name+'.tmp');torch.save(value,tmp);tmp.replace(out/name)
@@ -91,6 +93,8 @@ try:
      z[i],trace=planners[i].plan(s);roles[i]=planners[i].owner;raw_actions[i]=trace[roles[i]][0]['raw_action'];values[i]=trace[roles[i]][0]['value'];append('rollouts.jsonl',dict(cycle=cycle,env=i,episode=int(epid[i]),**trace))
   append('actor_decisions.jsonl',{'cycle':cycle,'time_s':packet['time_s'],'roles':roles,'prefix':warm.copy(),'features':np.stack([s.features() for s in states]),
       'raw_actions':raw_actions,'physical_targets':z.copy(),'logp':logps,'value':values,'optimizer_steps':updates.copy(),'actual_A_prefix_targets':prefix_a})
+  if cycle%50==0:
+   torch.save({'schema':'play_rgb_tactile_v1','mode':a.mode,'cycle':cycle,'states':[snapshot(s) for s in states],'raw_actions':raw_actions,'prefix':warm.copy(),'optimizer_steps':updates.copy()},out/f'actor_inputs_{cycle:06d}.pt')
   rewards=np.zeros(env.num_envs);term=np.zeros(env.num_envs,bool);boundary=np.zeros(env.num_envs,bool);terms=[collections.Counter() for _ in states];raw_term_series=[[] for _ in states]
   # All 12 physics samples are ingested during these six real feedback steps.
   for control in range(6):
@@ -128,6 +132,7 @@ try:
     if a.mode=='train':
      buffers[key].append({'env':i,'state':saved[i],'raw':raw_actions[i],'logp':logps[i],'value':values[i],'reward':rewards[i],'next_value':float(nxt[j]),'terminated':float(term[i] or lost[i]),'boundary':float(boundary[i]),'duration':.1,'terms':dict(terms[i])})
      dynamics.record(frozen[i],z[i],states[i])
+    else:dynamics.record(frozen[i],z[i],states[i],store=False)
   if cycle%5==0:video.append_data(np.concatenate([np.concatenate(list(im),1) for im in packet['rgb']],0))
   if cycle%50==0:
    imageio.imwrite(out/f'frame_{cycle:06d}.jpg',np.concatenate([np.concatenate(list(im),1) for im in packet['rgb']],0))
@@ -167,6 +172,7 @@ try:
    if buffers[key]:
     stat=ppo_update(models[key],opts[key],buffers[key],gen);updates[key]+=stat['optimizer_steps'];append('updates.jsonl',dict(role=key,cycle=cycle,**stat));buffers[key]=[]
  save('latest.pt')
+ for planner in planners:planner.finish()
  write('results.json',{'status':'monitoring segment finished; not a learned-skill completion claim','cycles':cycle,'optimizer_steps':updates,'complete_episodes':len(episode_records),'episode_records':episode_records,'partial_episode_steps':epstep.tolist(),'partial_reward_terms':[dict(t) for t in totals],
    'handoff_events':[p.events for p in planners],'handoff_blocked':[dict(p.blocked) for p in planners]})
 except BaseException:

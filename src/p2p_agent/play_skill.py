@@ -71,32 +71,47 @@ class SkillState:
         self.lift=0. if self.z0 is None else min(self.center[2]-self.z0,self.low-self.zlow0)
         self.update_hold()
         self.trace.update(valid=self.valid,fresh=self.fresh,age_steps=self.age,confidence=self.confidence,center=self.center.tolist(),size=self.size.tolist(),lift_m=self.lift,now_hold=self.now_hold,ever_lift=self.ever_lift,
-            contact_fingers=int(self.contacts.sum()),tactile_samples_total=self.total_samples,tactile_new_samples=new_samples,near_min_m=float(self.distances.min()),goal_id=self.goal_id,goal=self.goal.tolist(),goal_error_m=self.goal_error())
+            opposed_load=self.opposed_load,contact_fingers=int(self.contacts.sum()),tactile_samples_total=self.total_samples,tactile_new_samples=new_samples,near_min_m=float(self.distances.min()),goal_id=self.goal_id,goal=self.goal.tolist(),goal_error_m=self.goal_error())
         self.tick+=1
     @property
     def contacts(self):return (np.linalg.norm(self.history['force_w_N'][-1],axis=-1)>.1)&self.history['valid'][-1]
+    @property
+    def opposed_load(self):
+        force=self.history['force_w_N'][-1];norm=np.linalg.norm(force,axis=-1)
+        unit=force/np.maximum(norm[:,None],1e-8);dot=unit@unit.T
+        valid=self.contacts;dot[~(valid[:,None]&valid[None,:])]=1.;np.fill_diagonal(dot,1.)
+        return bool(dot.min()<-.2)
     def update_hold(self):
         window=list(self.window);stable=False
         if self.valid and len(window)>=3 and window[-1][0]-window[-3][0]>=.15:
             local=np.array([r[3] for r in window[-3:]]);stable=np.max(np.std(local,axis=0))<.012
-        self.now_hold=bool(self.valid and self.age<=6 and self.lift>.018 and self.contacts[3] and self.contacts.sum()>=2 and stable and self.distances.min()<.04)
+        self.now_hold=bool(self.valid and self.age<=6 and self.lift>.018 and self.opposed_load and self.contacts.sum()>=2 and stable and self.distances.min()<.04)
     def begin(self):
         """Reset progress baselines at a legal, actually executed local start."""
         if self.valid:
             self.z0=float(self.center[2]);self.zlow0=float(self.low);self.initial_size=self.size.copy();self.best_dist=self.distances.copy()
-            self.goal=self.center+np.array([0.,0.,.065]);self.goal_rot=self.rotation.copy();self.best_error=self.goal_error()
+            self.goal=self.center+np.array([0.,0.,.065]);self.goal_rot=self.rotation.copy()
+            self.new_goal();self.goal_id=0;self.best_error=self.goal_error()
+            if hasattr(self,'trace'):self.trace.update(goal_id=0,goal=self.goal.tolist(),goal_rotation=self.goal_rot.tolist(),goal_error_m=self.best_error)
         self.best_lift=0.;self.ever_lift=False;self.now_hold=False;self.goal_steps=0
     def goal_error(self):
         offsets=CORNERS*(np.maximum(self.size,.012)*.5)
         obj=self.center+offsets@self.rotation.T;target=self.goal+offsets@self.goal_rot.T
         return float(np.linalg.norm(target-obj,axis=-1).max())
     def new_goal(self):
-        delta=self.rng.normal(size=3);delta/=max(np.linalg.norm(delta),1e-8);distance=self.rng.uniform(.03,.07)
-        self.goal=self.center+delta*distance;self.goal[2]=max(self.goal[2],float(self.z0)+.04)
-        self.goal[:2]=np.clip(self.goal[:2],[-.2,-.14],[.2,.14])
-        axis=self.rng.normal(size=3);axis/=max(np.linalg.norm(axis),1e-8)
-        self.goal_rot=Rotation.from_rotvec(axis*self.rng.uniform(.15,.5)).as_matrix()@self.rotation
+        # Bounds can otherwise turn a downward sample into the current pose,
+        # awarding repeated goals without any motion. Reject already-near goals.
+        for _ in range(32):
+            delta=self.rng.normal(size=3);delta/=max(np.linalg.norm(delta),1e-8);distance=self.rng.uniform(.03,.07)
+            self.goal=self.center+delta*distance;self.goal[2]=max(self.goal[2],float(self.z0)+.04)
+            self.goal[:2]=np.clip(self.goal[:2],[-.2,-.14],[.2,.14])
+            axis=self.rng.normal(size=3);axis/=max(np.linalg.norm(axis),1e-8)
+            self.goal_rot=Rotation.from_rotvec(axis*self.rng.uniform(.15,.5)).as_matrix()@self.rotation
+            if self.goal_error()>.035:break
+        else:
+            self.goal=self.center+np.array([-.05 if self.center[0]>0 else .05,0.,.03])
         self.goal_id+=1;self.best_error=self.goal_error();self.goal_steps=0
+        if hasattr(self,'trace'):self.trace.update(goal_id=self.goal_id,goal=self.goal.tolist(),goal_rotation=self.goal_rot.tolist(),goal_error_m=self.best_error)
         # Tactile/history/lift latch are deliberately retained across goals.
     def features(self):
         wrist=self.wrist;local=wrist[:3,:3].T@(self.center-wrist[:3,3]);goal_rel=wrist[:3,:3].T@(self.goal-wrist[:3,3])
@@ -123,9 +138,9 @@ class SkillState:
             early=False
             if len(self.window)>=2:
                 a,b=list(self.window)[-2:];dz=b[1][2]-a[1][2];wz=b[2][2]-a[2][2]
-                early=bool(self.contacts[3] and self.contacts.sum()>=2 and dz>.001 and wz>.0005 and np.linalg.norm(b[3]-a[3])<.02 and self.distances.min()<.04)
+                early=bool(self.opposed_load and self.contacts.sum()>=2 and dz>.001 and wz>.0005 and np.linalg.norm(b[3]-a[3])<.02 and self.distances.min()<.04)
             if early:
-                progress=max(0.,min(self.lift,.12)-max(self.best_lift,.003));terms['early_lift']=40.*progress;self.best_lift=max(self.best_lift,self.lift)
+                progress=max(0.,min(self.lift,.12)-max(self.best_lift,.008));terms['early_lift']=40.*progress;self.best_lift=max(self.best_lift,self.lift)
                 if self.lift>.04 and not self.ever_lift:terms['first_lift']=3.;self.ever_lift=True
             if self.now_hold:
                 self.held_last=True;self.hold_lost_time=0.

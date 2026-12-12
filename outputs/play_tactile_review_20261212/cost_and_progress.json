@@ -1,0 +1,230 @@
+{
+  "runs": [
+    {
+      "wall_s": 21.670956926012877,
+      "controls": 360,
+      "physics_samples": 720,
+      "resets": 3,
+      "error": false,
+      "run": "runs/073_play_sensor_probe",
+      "observable_dynamics_optimizer_steps": 0
+    },
+    {
+      "wall_s": 23.95764275500551,
+      "controls": 360,
+      "physics_samples": 720,
+      "resets": 6,
+      "error": false,
+      "run": "runs/074_play_rgb_material_probe",
+      "observable_dynamics_optimizer_steps": 0
+    },
+    {
+      "wall_s": 35.99264467699686,
+      "controls": 756,
+      "physics_samples": 1512,
+      "resets": 7,
+      "optimizer_steps": {
+        "A": 0,
+        "B": 0
+      },
+      "cycles": 21,
+      "error": false,
+      "run": "runs/075_play_dual_development",
+      "observable_dynamics_optimizer_steps": 0
+    },
+    {
+      "wall_s": 99.5150834560045,
+      "controls": 2772,
+      "physics_samples": 5544,
+      "resets": 11,
+      "optimizer_steps": {
+        "A": 3,
+        "B": 3
+      },
+      "cycles": 77,
+      "error": false,
+      "run": "runs/076_play_dual_train",
+      "observable_dynamics_optimizer_steps": 0
+    },
+    {
+      "wall_s": 128.13430555700324,
+      "controls": 5112,
+      "physics_samples": 10224,
+      "resets": 10,
+      "optimizer_steps": {
+        "A": 6,
+        "B": 3
+      },
+      "cycles": 142,
+      "error": false,
+      "run": "runs/077_play_visible_dual_train",
+      "observable_dynamics_optimizer_steps": 8
+    },
+    {
+      "wall_s": 455.28074372699484,
+      "controls": 10872,
+      "physics_samples": 21744,
+      "resets": 12,
+      "optimizer_steps": {
+        "A": 39,
+        "B": 21
+      },
+      "cycles": 302,
+      "error": false,
+      "run": "runs/078_play_tactile_curriculum",
+      "observable_dynamics_optimizer_steps": 40
+    },
+    {
+      "wall_s": 362.5636047819862,
+      "controls": 11088,
+      "physics_samples": 22176,
+      "resets": 12,
+      "optimizer_steps": {
+        "A": 36,
+        "B": 21
+      },
+      "cycles": 308,
+      "error": false,
+      "run": "runs/079_play_reward_monitored",
+      "observable_dynamics_optimizer_steps": 40
+    },
+    {
+      "wall_s": 726.5256617150153,
+      "controls": 21600,
+      "physics_samples": 43200,
+      "resets": 20,
+      "optimizer_steps": {
+        "A": 54,
+        "B": 63
+      },
+      "cycles": 600,
+      "error": false,
+      "run": "runs/080_play_balanced_pad_training",
+      "observable_dynamics_optimizer_steps": 104
+    },
+    {
+      "wall_s": 214.95938477799064,
+      "controls": 2664,
+      "physics_samples": 5328,
+      "resets": 6,
+      "optimizer_steps": {
+        "A": 0,
+        "B": 0
+      },
+      "cycles": 74,
+      "error": false,
+      "run": "runs/081_play_periodic_execution",
+      "observable_dynamics_optimizer_steps": 0
+    },
+    {
+      "wall_s": 531.0659392069792,
+      "controls": 14400,
+      "physics_samples": 28800,
+      "resets": 13,
+      "optimizer_steps": {
+        "A": 33,
+        "B": 42
+      },
+      "cycles": 400,
+      "error": false,
+      "run": "runs/082_play_load_validated_training",
+      "observable_dynamics_optimizer_steps": 64
+    },
+    {
+      "wall_s": 372.8507161140442,
+      "controls": 0,
+      "physics_samples": 0,
+      "resets": 0,
+      "optimizer_steps": {
+        "A": 0,
+        "B": 0
+      },
+      "cycles": 0,
+      "error": true,
+      "scope": "external recovery receipt; zero issued controls; implicit startup physics unmetered",
+      "run": "runs/083_play_load_validated_execution",
+      "observable_dynamics_optimizer_steps": 0
+    },
+    {
+      "wall_s": 62.20151292899391,
+      "controls": 1080,
+      "physics_samples": 2160,
+      "resets": 1,
+      "optimizer_steps": {
+        "A": 0,
+        "B": 0
+      },
+      "cycles": 180,
+      "error": false,
+      "run": "runs/084_play_periodic_single_env",
+      "observable_dynamics_optimizer_steps": 0
+    },
+    {
+      "wall_s": 299.99500525096664,
+      "controls": 6480,
+      "physics_samples": 12960,
+      "resets": 6,
+      "optimizer_steps": {
+        "A": 18,
+        "B": 18
+      },
+      "cycles": 180,
+      "error": false,
+      "run": "runs/085_play_random_goal_continuation",
+      "observable_dynamics_optimizer_steps": 20
+    },
+    {
+      "wall_s": 79.74938989698421,
+      "controls": 1080,
+      "physics_samples": 2160,
+      "resets": 1,
+      "optimizer_steps": {
+        "A": 0,
+        "B": 0
+      },
+      "cycles": 180,
+      "error": false,
+      "run": "runs/086_play_random_goal_execution",
+      "observable_dynamics_optimizer_steps": 0
+    }
+  ],
+  "totals": {
+    "observable_dynamics_optimizer_steps": 276,
+    "controls": 78624,
+    "physics_samples": 157248,
+    "resets": 108,
+    "wall_s": 3414.462591770978,
+    "ppo_A": 189,
+    "ppo_B": 171
+  },
+  "optimizer_reward_contributions": {
+    "A": {
+      "fingertip_progress": 142.2161810720045,
+      "early_lift": 0.1563947684462869,
+      "first_lift": 0.0,
+      "hold": 0.0,
+      "goal_progress": 0.0,
+      "goal_bonus": 0.0,
+      "drop": 0.0,
+      "joint_velocity": -1.9089947376552656,
+      "excess_force": -1.591443772774147
+    },
+    "B": {
+      "fingertip_progress": 80.411712372755,
+      "early_lift": 0.0,
+      "first_lift": 0.0,
+      "hold": 0.0,
+      "goal_progress": 0.0,
+      "goal_bonus": 0.0,
+      "drop": 0.0,
+      "joint_velocity": -1.45443457243685,
+      "excess_force": -9.362622924795547
+    }
+  },
+  "positive_reward_episode_counts": {
+    "fingertip_progress": 48,
+    "early_lift": 1
+  },
+  "scope": "all current Play probes/failures/prefixes/training/execution since 073; no paired study",
+  "cost_limits": "wall sum includes startup and storage; not exclusive GPU hours; simulator initialization before observer and offline analysis unmetered"
+}

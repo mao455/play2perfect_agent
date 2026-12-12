@@ -1,0 +1,111 @@
+{
+  "scope": "single normal training/execution stream; not a comparison",
+  "roles": {
+    "A": {
+      "decisions": 703,
+      "valid_visual_decisions": 576,
+      "near_decisions": 216,
+      "held_decisions": 0,
+      "contact_decisions": 57
+    },
+    "B": {
+      "decisions": 369,
+      "valid_visual_decisions": 293,
+      "near_decisions": 119,
+      "held_decisions": 0,
+      "contact_decisions": 23
+    },
+    "executed_A_training_prefix": {
+      "decisions": 80,
+      "valid_visual_decisions": 40,
+      "near_decisions": 0,
+      "held_decisions": 0,
+      "contact_decisions": 0
+    },
+    "legal_open_hand_prefix": {
+      "decisions": 696,
+      "valid_visual_decisions": 477,
+      "near_decisions": 5,
+      "held_decisions": 0,
+      "contact_decisions": 12
+    }
+  },
+  "decision_reward_terms": {
+    "fingertip_progress": 41.436950286309326,
+    "early_lift": 0.0,
+    "first_lift": 0.0,
+    "hold": 0.0,
+    "goal_progress": 0.0,
+    "goal_bonus": 0.0,
+    "drop": 0.0,
+    "joint_velocity": -0.5720261692237607,
+    "excess_force": -0.6481083970854412
+  },
+  "ppo_reward_terms": {
+    "A": {
+      "fingertip_progress": 30.25202890420982,
+      "early_lift": 0.0,
+      "first_lift": 0.0,
+      "hold": 0.0,
+      "goal_progress": 0.0,
+      "goal_bonus": 0.0,
+      "drop": 0.0,
+      "joint_velocity": -0.3932018737848416,
+      "excess_force": -0.4372598498836921
+    },
+    "B": {
+      "fingertip_progress": 11.184921382099455,
+      "early_lift": 0.0,
+      "first_lift": 0.0,
+      "hold": 0.0,
+      "goal_progress": 0.0,
+      "goal_bonus": 0.0,
+      "drop": 0.0,
+      "joint_velocity": -0.17882429543891837,
+      "excess_force": -0.21084854720174917
+    }
+  },
+  "first_positive_episodes": {
+    "fingertip_progress": 6
+  },
+  "max_force_N": 368.23165799140935,
+  "tactile_timing_errors": [],
+  "tactile_timing_error_count": 0,
+  "max_reward_aggregation_error": 0.0,
+  "actor_tactile_sensitivity": {
+    "A": [
+      {
+        "actor_force_input_gradient_norm": 0.0066406577825546265,
+        "nonzero_force_samples_in_buffer": 0,
+        "sensitivity_sample_force_energy": 0.0,
+        "tactile_encoder_grad_norm": 0.6282412827014923
+      },
+      {
+        "actor_force_input_gradient_norm": 0.002120818244293332,
+        "nonzero_force_samples_in_buffer": 990,
+        "sensitivity_sample_force_energy": 47761.1875,
+        "tactile_encoder_grad_norm": 0.34512574846545857
+      },
+      {
+        "actor_force_input_gradient_norm": 0.0067558493465185165,
+        "nonzero_force_samples_in_buffer": 350,
+        "sensitivity_sample_force_energy": 707.4772338867188,
+        "tactile_encoder_grad_norm": 0.3811590207947625
+      }
+    ],
+    "B": [
+      {
+        "actor_force_input_gradient_norm": 0.0025522257201373577,
+        "nonzero_force_samples_in_buffer": 98,
+        "sensitivity_sample_force_energy": 41.81284713745117,
+        "tactile_encoder_grad_norm": 0.4786377002795537
+      },
+      {
+        "actor_force_input_gradient_norm": 0.003479118924587965,
+        "nonzero_force_samples_in_buffer": 464,
+        "sensitivity_sample_force_energy": 37100.71875,
+        "tactile_encoder_grad_norm": 0.34686336914698285
+      }
+    ]
+  }
+}

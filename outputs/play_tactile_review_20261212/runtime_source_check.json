@@ -1,0 +1,18 @@
+{
+  "run": "runs/086_play_random_goal_execution",
+  "snapshot_files_checked": 87,
+  "snapshot_mismatches": [],
+  "runtime_paths_checked": [
+    "src/p2p_agent/play_runtime.py",
+    "src/p2p_agent/play_vision.py",
+    "src/p2p_agent/play_skill.py",
+    "src/p2p_agent/play_learning.py",
+    "src/p2p_agent/play_handoff.py",
+    "src/p2p_agent/tactile.py",
+    "src/p2p_agent/tactile_fk.py",
+    "scripts/play_experiment.py",
+    "scripts/run-play",
+    "configs/play_skill.json"
+  ],
+  "current_runtime_mismatches": []
+}

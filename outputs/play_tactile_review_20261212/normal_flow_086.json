@@ -1,0 +1,47 @@
+{
+  "scope": "single normal training/execution stream; not a comparison",
+  "roles": {
+    "A": {
+      "decisions": 100,
+      "valid_visual_decisions": 96,
+      "near_decisions": 96,
+      "held_decisions": 0,
+      "contact_decisions": 0
+    },
+    "B": {},
+    "executed_A_training_prefix": {},
+    "legal_open_hand_prefix": {
+      "decisions": 80,
+      "valid_visual_decisions": 72,
+      "near_decisions": 25,
+      "held_decisions": 0,
+      "contact_decisions": 2
+    }
+  },
+  "decision_reward_terms": {
+    "fingertip_progress": 2.264889318043541,
+    "early_lift": 0.0,
+    "first_lift": 0.0,
+    "hold": 0.0,
+    "goal_progress": 0.0,
+    "goal_bonus": 0.0,
+    "drop": 0.0,
+    "joint_velocity": -0.0035533553370569525,
+    "excess_force": 0.0
+  },
+  "ppo_reward_terms": {
+    "A": {},
+    "B": {}
+  },
+  "first_positive_episodes": {
+    "fingertip_progress": 1
+  },
+  "max_force_N": 2.4184404635475754,
+  "tactile_timing_errors": [],
+  "tactile_timing_error_count": 0,
+  "max_reward_aggregation_error": 0.0,
+  "actor_tactile_sensitivity": {
+    "A": [],
+    "B": []
+  }
+}

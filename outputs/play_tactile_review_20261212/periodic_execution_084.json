@@ -1,0 +1,36 @@
+{
+  "planning_cycles": 100,
+  "candidate_prediction_steps": 1000,
+  "same_source_input_hash_all_equal": true,
+  "five_step_new_state_rollouts": true,
+  "single_real_command_per_control": true,
+  "reason_counts": {
+    "prediction_not_validated": 69,
+    "no_current_held_object": 31
+  },
+  "blocking_conditions": {
+    "prediction_not_validated": 69,
+    "no_current_held_object": 100,
+    "no_future_moving_connection": 100,
+    "vision_stale": 4
+  },
+  "wall_latency_s": {
+    "mean": 0.12411931175796781,
+    "max": 0.1668559599784203
+  },
+  "parallel_compute_positive_cycles": 100,
+  "execution_actor_input_checks": {
+    "A": {
+      "actor_output_recomputed_error": 0.0,
+      "force_input_gradient_norm": 0.005909271538257599,
+      "physics_history_samples": 24,
+      "actual_force_energy": 0.0
+    },
+    "B": {
+      "actor_output_recomputed_error": 0.0,
+      "force_input_gradient_norm": 0.00921729113906622,
+      "physics_history_samples": 24,
+      "actual_force_energy": 0.0
+    }
+  }
+}

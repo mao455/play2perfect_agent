@@ -3,7 +3,7 @@
 No simulator handle or state-clone API is accepted here. Dynamics is fitted only
 to lawful executed sensor transitions; the rollout is explicitly predictive.
 """
-import copy,time
+import copy,time,hashlib
 from collections import deque,Counter
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -23,17 +23,23 @@ class ObservedDynamics(nn.Module):
     def __init__(self,n):
         super().__init__();self.net=nn.Sequential(nn.Linear(n+12+15,192),nn.SiLU(),nn.Linear(192,192),nn.SiLU(),nn.Linear(192,79))
         nn.init.zeros_(self.net[-1].weight);nn.init.zeros_(self.net[-1].bias)
-        self.buffer=deque(maxlen=16000);self.transitions=0;self.fit_steps=0;self.error_ema=np.ones(4);self.ready=False
+        self.buffer=deque(maxlen=16000);self.transitions=0;self.fit_steps=0;self.error_ema=np.ones(4);self.ready=False;self.object_error_window=deque(maxlen=100)
         self.optimizer=torch.optim.Adam(self.parameters(),lr=3e-4)
-    def record(self,before,z,after):
+    def record(self,before,z,after,store=True):
         inp=np.r_[before.features(),z,force_log(before.history['force_w_N'][-1]).ravel()].astype(np.float32);target=vector(after)-vector(before)
         mask=np.ones(79,np.float32)
         if not(before.valid and after.valid):mask[58:64]=0
         with torch.no_grad():error=np.abs(self.net(torch.tensor(inp)[None])[0].numpy()-target)*mask
         errors=np.array([error[:29].mean(),error[29:58].mean(),error[58:61].mean()/5,error[64:].mean()])
-        self.error_ema=.99*self.error_ema+.01*errors
-        self.buffer.append((inp,target,mask));self.transitions+=1
-        self.ready=bool(self.transitions>=512 and self.error_ema[0]<.04 and self.error_ema[2]<.02 and self.error_ema[3]<.3)
+        self.error_ema[[0,1,3]]=.99*self.error_ema[[0,1,3]]+.01*errors[[0,1,3]]
+        if before.valid and after.valid:
+            self.error_ema[2]=.99*self.error_ema[2]+.01*errors[2]
+            self.object_error_window.append(float(errors[2]))
+        if store:self.buffer.append((inp,target,mask))
+        self.transitions+=1;self.refresh_ready()
+    def refresh_ready(self):
+        self.ready=bool(self.transitions>=512 and len(self.object_error_window)>=64
+            and np.quantile(self.object_error_window,.9)<.02 and self.error_ema[0]<.04 and self.error_ema[3]<.3)
     def fit(self,rng):
         if len(self.buffer)<64:return None
         ids=rng.choice(len(self.buffer),min(256,len(self.buffer)),replace=False);xs,ys,ms=zip(*(self.buffer[i] for i in ids));x=torch.tensor(np.stack(xs));y=torch.tensor(np.stack(ys));m=torch.tensor(np.stack(ms))
@@ -43,7 +49,7 @@ class ObservedDynamics(nn.Module):
         losses=[]
         for _ in range(4):
             pred=self.net(x);loss=((pred-y).square()*m).mean();self.optimizer.zero_grad();loss.backward();nn.utils.clip_grad_norm_(self.parameters(),1.);self.optimizer.step();self.fit_steps+=1;losses.append(float(loss.detach()))
-        self.ready=bool(self.transitions>=512 and self.error_ema[0]<.04 and self.error_ema[2]<.02 and self.error_ema[3]<.3)
+        self.refresh_ready()
         return {'loss':np.mean(losses),'preupdate_error_ema':self.error_ema.tolist(),'ready':self.ready,'transitions':self.transitions,'fit_steps':self.fit_steps}
     def predict(self,s,z):
         state=copy.deepcopy(s);x=torch.tensor(np.r_[s.features(),z,force_log(s.history['force_w_N'][-1]).ravel()].astype(np.float32))[None]
@@ -63,7 +69,7 @@ class ObservedDynamics(nn.Module):
             for k in TACTILE_KEYS+['valid']:state.history[k][:-1]=state.history[k][1:];state.history[k][-1]=sample[k]
         state.last_sample_time=state.current_time;state.tick+=6;state.low=s.low+state.center[2]-s.center[2];state.lift=0 if state.z0 is None else min(state.center[2]-state.z0,state.low-state.zlow0)
         state.distances=np.array([np.linalg.norm(state.fk[n][:3,3]-state.center) for n in ['left_index_fingertip','left_middle_fingertip','left_ring_fingertip','left_thumb_fingertip','left_pinky_fingertip']])-np.min(state.size)/2
-        state.now_hold=bool(s.now_hold and state.contacts.sum()>=2 and state.contacts[3] and state.valid)
+        state.now_hold=bool(s.now_hold and state.contacts.sum()>=2 and state.opposed_load and state.valid)
         # Raw cloud is never translated and reused as new vision evidence.
         state.cloud=None
         return state
@@ -71,10 +77,14 @@ class ObservedDynamics(nn.Module):
 class PeriodicHandoff:
     def __init__(self,models,dynamics,adapter,horizon=5):
         self.models=models;self.dynamics=dynamics;self.adapter=adapter;self.horizon=horizon;self.owner='A';self.pending=None;self.events=[];self.blocked=Counter();self.pool=ThreadPoolExecutor(2)
-        self.actual_steps=0;self.last_switch=-1000;self.post=None
-    def reset(self):self.owner='A';self.pending=None;self.post=None;self.last_switch=-1000;self.actual_steps=0
+        self.actual_steps=0;self.last_switch=-1000;self.post=None;self.episode_id=0;self.last_sensor_time=0.
+    def event(self,row):self.events.append(dict(row,episode=self.episode_id,sensor_time_s=self.last_sensor_time))
+    def reset(self):
+        if self.post is not None:self.event({'event':'post_window_interrupted','control_step':self.actual_steps,'held_steps':self.post['held_steps'],'qualified':None})
+        self.owner='A';self.pending=None;self.post=None;self.last_switch=-1000;self.actual_steps=0;self.episode_id+=1
     def rollout(self,key,real):
         started=time.monotonic();s=copy.deepcopy(real);rows=[];model=self.models[key]
+        digest=hashlib.sha256(s.features().tobytes()+b''.join(s.history[k].tobytes() for k in TACTILE_KEYS+['valid'])).hexdigest()
         for step in range(self.horizon):
             x,h,v=tensors([snapshot(s)])
             with torch.no_grad():dist,value=model(x,h,v);z=torch.tanh(dist.mean[0]).numpy()
@@ -83,9 +93,10 @@ class PeriodicHandoff:
                 'object_local':nxt.wrist[:3,:3].T@(nxt.center-nxt.wrist[:3,3]),'force':nxt.history['force_local_N'][-1].copy(),'force_delta':nxt.history['force_local_N'][-1]-s.history['force_local_N'][-1],
                 'center':nxt.center.copy(),'goal_error':nxt.goal_error(),'action':z.copy(),'native':native.copy(),'feature_change':float(np.linalg.norm(nxt.features()-s.features()))})
             s=nxt
-        return rows,started,time.monotonic()
+        return rows,started,time.monotonic(),digest
     def plan(self,real):
-        fa=self.pool.submit(self.rollout,'A',real);fb=self.pool.submit(self.rollout,'B',real);a,sa,ea=fa.result();b,sb,eb=fb.result()
+        self.last_sensor_time=real.current_time
+        fa=self.pool.submit(self.rollout,'A',real);fb=self.pool.submit(self.rollout,'B',real);a,sa,ea,da=fa.result();b,sb,eb,db=fb.result();assert da==db,'A/B source observation or causal history differs'
         compatible=[]
         for i,(aa,bb) in enumerate(zip(a,b)):
             measures={'q_rms':float(np.sqrt(np.mean((aa['q']-bb['q'])**2))),'qvel_rms':float(np.sqrt(np.mean((aa['qvel']-bb['qvel'])**2))),
@@ -103,7 +114,7 @@ class PeriodicHandoff:
         elif hit is not None and self.owner=='A' and self.pending is None:
             self.pending={'due':self.actual_steps+6*hit,'boundary':a[hit-1]};reason='future_connection_pending'
         if self.owner=='B' and (not real.now_hold or real.age>12):
-            self.owner='A';self.pending=None;self.last_switch=self.actual_steps;self.events.append({'event':'return_to_A','control_step':self.actual_steps,'reason':'hold_or_vision_lost'})
+            self.owner='A';self.pending=None;self.last_switch=self.actual_steps;self.event({'event':'return_to_A','control_step':self.actual_steps,'reason':'hold_or_vision_lost'})
         if self.pending is not None and self.actual_steps>=self.pending['due']:
             boundary=self.pending['boundary'];qerr=float(np.sqrt(np.mean((real.q-boundary['q'])**2)))
             actual_local=real.wrist[:3,:3].T@(real.center-real.wrist[:3,3])
@@ -118,17 +129,20 @@ class PeriodicHandoff:
                 and checks['wrist_m']<.025 and checks['wrist_velocity_m_s']<.06 and checks['wrist_omega_rad_s']<.4 and checks['object_relative_m']<.02 and checks['force_N']<2.5 and checks['force_change_N']<1.5
                 and checks['B_progress_m']>.005 and np.max(abs(real.last_action[7:]-b[0]['hand_target']))<.25)
             if connected:
-                self.owner='B';self.last_switch=self.actual_steps;self.events.append({'event':'takeover_B','control_step':self.actual_steps,'actual_boundary_checks':checks});self.post={'start':self.actual_steps,'center':real.center.copy(),'goal_error':real.goal_error(),'held_steps':0}
-            else:self.events.append({'event':'boundary_rejected','control_step':self.actual_steps,'actual_boundary_checks':checks,'held':real.now_hold})
+                self.owner='B';self.last_switch=self.actual_steps;self.event({'event':'takeover_B','control_step':self.actual_steps,'actual_boundary_checks':checks});self.post={'start':self.actual_steps,'center':real.center.copy(),'goal_error':real.goal_error(),'held_steps':0}
+            else:self.event({'event':'boundary_rejected','control_step':self.actual_steps,'actual_boundary_checks':checks,'held':real.now_hold})
             self.pending=None
         self.blocked[reason]+=1
-        trace={'method':'learned observable-state prediction, no simulator cloning','horizon':self.horizon,'dt_s':.1,'same_start_time_s':real.current_time,'A':a,'B':b,'reason':reason,'owner':self.owner,
+        trace={'method':'learned observable-state prediction, no simulator cloning','horizon':self.horizon,'dt_s':.1,'same_start_time_s':real.current_time,'source_input_hash_A':da,'source_input_hash_B':db,'blocking_conditions':[name for name,test in [('prediction_not_validated',not self.dynamics.ready),('no_current_held_object',not real.now_hold),('vision_stale',not real.valid or real.age>6),('no_future_moving_connection',hit is None)] if test],'A':a,'B':b,'reason':reason,'owner':self.owner,
             'compute_overlap_s':max(0,min(ea,eb)-max(sa,sb)),'wall_latency_s':max(ea,eb)-min(sa,sb),'prediction_error_ema':self.dynamics.error_ema.tolist()}
         return (a if self.owner=='A' else b)[0]['action'],trace
     def executed(self,state):
+        self.last_sensor_time=state.current_time
         self.actual_steps+=1
         if self.post is not None:
             self.post['held_steps']+=int(state.now_hold)
             if self.actual_steps-self.post['start']>=30:
-                self.events.append({'event':'post_takeover','control_step':self.actual_steps,'held_steps':self.post['held_steps'],'object_motion_m':float(np.linalg.norm(state.center-self.post['center'])),'goal_progress_m':self.post['goal_error']-state.goal_error()});self.post=None
+                self.event({'event':'post_takeover','control_step':self.actual_steps,'held_steps':self.post['held_steps'],'object_motion_m':float(np.linalg.norm(state.center-self.post['center'])),'goal_progress_m':self.post['goal_error']-state.goal_error(),'qualified':bool(self.post['held_steps']>=30 and state.valid and self.post['goal_error']-state.goal_error()>.01)});self.post=None
+    def finish(self):
+        if self.post is not None:self.event({'event':'post_window_interrupted','control_step':self.actual_steps,'held_steps':self.post['held_steps'],'qualified':None});self.post=None
     def close(self):self.pool.shutdown()

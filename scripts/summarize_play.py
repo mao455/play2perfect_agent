@@ -1,13 +1,18 @@
 """Aggregate the current Play development ledger without study comparisons."""
 from pathlib import Path
-import json,argparse,collections,hashlib
+import json,argparse,collections,hashlib,torch
 p=argparse.ArgumentParser();p.add_argument('--out',required=True);a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
 runs=[];totals=collections.Counter();triggered=collections.Counter();optimizer_terms={k:collections.Counter() for k in ['A','B']}
 for d in sorted(Path('runs').iterdir()):
  if not d.is_dir() or not d.name[:3].isdigit() or int(d.name[:3])<73:continue
  receipt=d/'receipt.json'
  if not receipt.exists():continue
- r=json.loads(receipt.read_text());r['run']=str(d);runs.append(r)
+ r=json.loads(receipt.read_text());r['run']=str(d)
+ if (d/'initial.pt').exists() and (d/'latest.pt').exists():
+  initial=torch.load(d/'initial.pt',map_location='cpu',weights_only=False);latest=torch.load(d/'latest.pt',map_location='cpu',weights_only=False)
+  r['observable_dynamics_optimizer_steps']=max(0,latest.get('dynamics_fit_steps',0)-initial.get('dynamics_fit_steps',0))
+ else:r['observable_dynamics_optimizer_steps']=0
+ totals['observable_dynamics_optimizer_steps']+=r['observable_dynamics_optimizer_steps'];runs.append(r)
  for k in ['controls','physics_samples','resets','wall_s']:totals[k]+=r.get(k,0)
  for k,v in r.get('optimizer_steps',{}).items():totals['ppo_'+k]+=v
  if (d/'normal_flow_audit.json').exists():
