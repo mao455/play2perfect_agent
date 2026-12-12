@@ -1,3 +1,5 @@
+版本说明（2026-12-12）：以下为历史初始请求，正文保留。本轮补充要求见 REQUEST.direct_handoff.20261212.zh-CN.txt；冲突处以补充要求及根 AGENTS.md 为准。旧冻结记录不改变。
+
 新对话任务：Play2Perfect 三路 RGB 自主技能开发与真实 RL
 你现在是在研究机上工作的 Coding Agent。这是一项新的、已授权执行的研究任务：在 /home/CNS2025331827/docs 下建立独立项目，使用旁边已有的 Play2Perfect（也可能写作 PlaytoPerfect）任务环境，重新开展自主探索、程序开发、真实 RL 技能训练和跨任务复用研究。视觉输入采用现有 Tight Insertion 版本的三路 RGB 相机。
 

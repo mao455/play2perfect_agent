@@ -1,0 +1,26 @@
+from pathlib import Path
+from types import SimpleNamespace
+import json,sys
+import numpy as np
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
+from p2p_agent.direct import Tracker,Handoff
+
+def test_real_packet_cache_not_new_evidence_and_input_whitelist():
+ p=ROOT/'runs/041_collect_direct_bootstrap';s=json.loads((p/'public_spec.json').read_text());c=json.loads((p/'camera_initial.json').read_text())
+ f=next(p.glob('legal_ep0000_step0000.npz'));packet=dict(np.load(f));t=Tracker(s,c);t.update(packet)
+ a=t.features(packet);window=len(t.window);t.reward();assert t.reward()==0.
+ poisoned=dict(packet,depth=np.full((5,5),np.nan),object_pose=np.nan,seed=999,base_action=np.ones(29),stage='lift')
+ np.testing.assert_array_equal(a,t.features(poisoned))
+ for _ in range(24):t.update(packet)
+ assert len(t.window)==window and not t.stable and not t.trace['fresh_estimate']
+
+def test_handoff_rejects_stationary_agreement_and_recovers_on_loss():
+ t=SimpleNamespace(stable=False,tick=101,trace={'lift_proxy_m':0.,'estimate_age_steps':0,'fresh_estimate':True},last_action=np.zeros(29),wrist=np.eye(4))
+ b=SimpleNamespace(trace={'ready':True,'target_distance_m':.3},active=False,stage='shadow')
+ b.release=lambda:setattr(b,'active',False)
+ s=Handoff('continuous');z=np.zeros(29)
+ assert s.select(z,z,t,b)[1]=='A'
+ t.stable=True;t.trace['lift_proxy_m']=.05
+ assert s.select(z,z,t,b)[1]=='connector' and s.owner=='B'
+ t.stable=False;t.trace['lift_proxy_m']=0.;t.tick+=6;s.select(z,z,t,b)
+ t.tick+=6;assert s.select(z,z,t,b)[1]=='A_recovery' and not b.active

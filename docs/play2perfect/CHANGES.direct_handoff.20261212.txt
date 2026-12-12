@@ -1,0 +1,1 @@
+本轮变更：保存历史；旧 REQUEST 加版本指向；新增完整补充请求；根加入直接 A、持续双候选、连续区域、缓存与滑落恢复要求；METHODS/ARCHITECTURE/EVALUATION/STATUS 同步为进行中。旧冻结与成本不改写。
