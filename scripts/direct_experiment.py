@@ -33,6 +33,16 @@ try:
  from p2p_agent.baseline import VisualGrasp
  from p2p_agent.learning import ppo_update
  env=make_env(args.env_seed);packet=env.reset_legal(args.env_seed);faulthandler.cancel_dump_traceback_later()
+ def packet_clock():
+  value=getattr(env.sim,'current_time',None)
+  clocks=[]
+  for camera in env.cameras:
+   row={}
+   for key in ['_timestamp','_timestamp_last_update']:
+    val=getattr(camera,key,None);row[key]=val.detach().cpu().tolist() if hasattr(val,'detach') else None
+   clocks.append(row)
+  return {'received_monotonic_s':time.monotonic(),'native_physics_time_s':float(value) if value is not None else None,'camera_accumulated_dt_counters_s':clocks,'camera_counter_scope':'sensor accumulated-dt counters include force updates; not exposure timestamps'}
+ packet_timing=packet_clock()
  in_control_step=False
  if physics_logger is not None:
   native_get_dones=env._get_dones
@@ -86,7 +96,7 @@ try:
    raw,logp,value,a,actor_wall_start,actor_wall_end=infer_a(x,packet['qpos'][0]);b,b_wall_start,b_wall_end=infer_b(packet)
   if teacher is not None:a=teacher.act(packet)[0]
   if teacher is not None:data.append((f.copy(),a.copy(),ep,episode_steps))
-  with (out/'decisions.jsonl').open('a') as file:file.write(json.dumps({'decision':decision,'episode':ep,'step':episode_steps,'features':f.tolist(),'raw_action':raw.tolist(),'candidate_A':a.tolist(),'candidate_B':b.tolist(),'source_camera_frame':packet['camera_frame'].tolist(),'source_time_s':packet['time_s'].tolist(),'wall_monotonic_s':time.monotonic(),'feature_wall_start':feature_wall_start,'A_wall_start':actor_wall_start,'A_wall_end':actor_wall_end,'B_wall_start':b_wall_start,'B_wall_end':b_wall_end,'candidate_compute_overlap_s':max(0.,min(actor_wall_end,b_wall_end)-max(actor_wall_start,b_wall_start)),'rgb':tracker.trace,'B':bpolicy.trace})+'\n')
+  with (out/'decisions.jsonl').open('a') as file:file.write(json.dumps({'decision':decision,'episode':ep,'step':episode_steps,'features':f.tolist(),'raw_action':raw.tolist(),'candidate_A':a.tolist(),'candidate_B':b.tolist(),'source_camera_frame':packet['camera_frame'].tolist(),'source_time_s':packet['time_s'].tolist(),'packet_timing':packet_timing,'wall_monotonic_s':time.monotonic(),'feature_wall_start':feature_wall_start,'A_wall_start':actor_wall_start,'A_wall_end':actor_wall_end,'B_wall_start':b_wall_start,'B_wall_end':b_wall_end,'candidate_compute_overlap_s':max(0.,min(actor_wall_end,b_wall_end)-max(actor_wall_start,b_wall_start)),'rgb':tracker.trace,'B':bpolicy.trace})+'\n')
   reward=0.;done=False
   if episode_steps==0:video=imageio.get_writer(out/f'episode_{ep:04d}.mp4',fps=30,macro_block_size=1)
   for hold in range(6):
@@ -99,13 +109,13 @@ try:
     action[7:]=np.clip(2*(open_hand-lims[:,0])/(lims[:,1]-lims[:,0])-1,-1,1);owner='open_hand_approach_curriculum'
    if episode_steps%2==0:video.append_data(np.concatenate(list(packet['rgb'][0]),axis=1))
    if episode_steps%60==0 or (switch.events and switch.events[-1]['step']==episode_steps):np.savez_compressed(out/f'legal_ep{ep:04d}_step{episode_steps:04d}.npz',**{k:packet[k] for k in ['rgb','qpos','qvel','camera_frame','time_s']})
-   issued={'event':'issued','episode':ep,'step':episode_steps,'control_index':env.control_count+1,'decision':decision,'candidate_age_steps':hold,'camera_frame':packet['camera_frame'].tolist(),'sensor_time_s':packet['time_s'].tolist(),'wall_monotonic_s':time.monotonic(),'qpos':packet['qpos'][0].tolist(),'qvel':packet['qvel'][0].tolist(),'candidate_A':a.tolist(),'candidate_B':b.tolist(),'action':action.tolist(),'owner':owner,'rgb':tracker.trace,'B':bpolicy.trace,'action_delta_l2_mixed_units':float(np.linalg.norm(action-previous_action)),'arm_command_rad_s':(.15*action[:7]).tolist(),'hand_target_rad':(np.asarray(spec['joint_limits_rad'])[7:,0]+.5*(action[7:]+1)*np.diff(np.asarray(spec['joint_limits_rad'])[7:],axis=1)[:,0]).tolist(),'native_delay_support_control_steps':[0,3]}
+   issued={'event':'issued','episode':ep,'step':episode_steps,'control_index':env.control_count+1,'decision':decision,'candidate_age_steps':hold,'camera_frame':packet['camera_frame'].tolist(),'sensor_time_s':packet['time_s'].tolist(),'packet_timing':packet_timing,'wall_monotonic_s':time.monotonic(),'qpos':packet['qpos'][0].tolist(),'qvel':packet['qvel'][0].tolist(),'candidate_A':a.tolist(),'candidate_B':b.tolist(),'action':action.tolist(),'owner':owner,'rgb':tracker.trace,'B':bpolicy.trace,'action_delta_l2_mixed_units':float(np.linalg.norm(action-previous_action)),'arm_target_rate_nominal_rad_s':(.15*action[:7]).tolist(),'hand_target_rad_before_native_delay_and_smoothing':(np.asarray(spec['joint_limits_rad'])[7:,0]+.5*(action[7:]+1)*np.diff(np.asarray(spec['joint_limits_rad'])[7:],axis=1)[:,0]).tolist(),'native_delay_support_control_steps':[0,3]}
    with (out/'control_journal.jsonl').open('a') as file:file.write(json.dumps(issued)+'\n')
    traj.append((ep,episode_steps,packet['qpos'][0].copy(),packet['qvel'][0].copy(),a.copy(),b.copy(),action.copy(),owner))
    tracker.observe_action(action);bpolicy.observe_action(action);previous_action=action.copy()
    if physics_logger is not None and episode_steps==0:physics_logger.record(env,ep,episode_steps,phase='initial')
    in_control_step=True
-   packet,success,term,trunc=env.step_legal(action[None]);in_control_step=False;episode_steps+=1;done=bool((term|trunc)[0]);native=bool(success[0])
+   packet,success,term,trunc=env.step_legal(action[None]);in_control_step=False;packet_timing=packet_clock();episode_steps+=1;done=bool((term|trunc)[0]);native=bool(success[0])
    with (out/'control_journal.jsonl').open('a') as file:file.write(json.dumps({'event':'completed','control_steps':env.control_count,'resets':env.reset_count,'physics_steps':env.physics_count,'wall_s':time.monotonic()-start})+'\n')
    if not done:tracker.update(packet);r=tracker.reward(native)
    else:r=10.*native
@@ -124,7 +134,7 @@ try:
    records.append(row);write('episodes.json',records);print('EPISODE',json.dumps(row),flush=True)
    ep+=1;episode_steps=0;ep_return=0.
    if args.mode!='train' and ep>=args.episodes:break
-   packet=env.reset_legal(args.env_seed+ep);tracker.reset();tracker.update(packet);bpolicy.reset();switch.reset();previous_action=np.zeros(29)
+   packet=env.reset_legal(args.env_seed+ep);packet_timing=packet_clock();tracker.reset();tracker.update(packet);bpolicy.reset();switch.reset();previous_action=np.zeros(29)
    if teacher is not None:teacher.reset()
    if approach is not None:approach.reset()
   if args.mode=='train' and len(buffer)>=512:
