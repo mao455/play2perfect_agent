@@ -1,0 +1,160 @@
+{
+  "runs/061_final_before_continuous": {
+    "boundaries": [],
+    "recovery_to_next_takeover": [],
+    "all_observed_retakeovers_respect_30_step_cooldown": null,
+    "candidate_decisions": 2815,
+    "positive_compute_overlap_decisions": 2643,
+    "mean_compute_overlap_ms": 2.829653303966846,
+    "insert_stage_labeled_selected_commands": 0,
+    "scope": "Legal records only. Boundary statistics are descriptive, not evidence of grasp success. Stage label transitions may precede the corresponding B command by one inference block; zero insert labels means no insertion invocation, a nonzero label count is not insertion success. Empty boundary/gap denominators are unmeasured, not zero-jump success."
+  },
+  "runs/062_final_after_continuous": {
+    "boundaries": [],
+    "recovery_to_next_takeover": [],
+    "all_observed_retakeovers_respect_30_step_cooldown": null,
+    "candidate_decisions": 2813,
+    "positive_compute_overlap_decisions": 2649,
+    "mean_compute_overlap_ms": 2.5862903714567684,
+    "insert_stage_labeled_selected_commands": 0,
+    "scope": "Legal records only. Boundary statistics are descriptive, not evidence of grasp success. Stage label transitions may precede the corresponding B command by one inference block; zero insert labels means no insertion invocation, a nonzero label count is not insertion success. Empty boundary/gap denominators are unmeasured, not zero-jump success."
+  },
+  "runs/063_final_after_fixed": {
+    "boundaries": [
+      {
+        "episode": 5,
+        "step": 17,
+        "arm_target_rate_jump_max_rad_s": 0.2710009843111038,
+        "hand_desired_angle_jump_max_rad": 0.10768001002138305,
+        "observed_arm_velocity_peak_rad_s": 0.20732828974723816,
+        "observed_arm_acceleration_peak_rad_s2": 3.9249618367159353,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 18,
+        "step": 281,
+        "arm_target_rate_jump_max_rad_s": 0.2973666340112686,
+        "hand_desired_angle_jump_max_rad": 0.010385291377060568,
+        "observed_arm_velocity_peak_rad_s": 0.5944854021072388,
+        "observed_arm_acceleration_peak_rad_s2": 56.31668867933362,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 18,
+        "step": 425,
+        "arm_target_rate_jump_max_rad_s": 0.21161507070064545,
+        "hand_desired_angle_jump_max_rad": 0.009276747987071232,
+        "observed_arm_velocity_peak_rad_s": 0.7091553211212158,
+        "observed_arm_acceleration_peak_rad_s2": 50.69700749756228,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 18,
+        "step": 504,
+        "arm_target_rate_jump_max_rad_s": 0.20632229894399642,
+        "hand_desired_angle_jump_max_rad": 0.0,
+        "observed_arm_velocity_peak_rad_s": 0.15208406746387482,
+        "observed_arm_acceleration_peak_rad_s2": 8.509424555725204,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 19,
+        "step": 197,
+        "arm_target_rate_jump_max_rad_s": 0.28289077877998353,
+        "hand_desired_angle_jump_max_rad": 0.01660736566127774,
+        "observed_arm_velocity_peak_rad_s": 0.5403397679328918,
+        "observed_arm_acceleration_peak_rad_s2": 28.34382177532984,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 19,
+        "step": 287,
+        "arm_target_rate_jump_max_rad_s": 0.2999282956123352,
+        "hand_desired_angle_jump_max_rad": 0.012275682430507473,
+        "observed_arm_velocity_peak_rad_s": 0.6311675906181335,
+        "observed_arm_acceleration_peak_rad_s2": 30.42408854986266,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 19,
+        "step": 389,
+        "arm_target_rate_jump_max_rad_s": 0.3,
+        "hand_desired_angle_jump_max_rad": 0.009671916241689615,
+        "observed_arm_velocity_peak_rad_s": 0.8815523982048035,
+        "observed_arm_acceleration_peak_rad_s2": 54.10977827686814,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 19,
+        "step": 461,
+        "arm_target_rate_jump_max_rad_s": 0.29999997317790983,
+        "hand_desired_angle_jump_max_rad": 0.0031255181143201582,
+        "observed_arm_velocity_peak_rad_s": 0.6139690279960632,
+        "observed_arm_acceleration_peak_rad_s2": 43.20751549541716,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 19,
+        "step": 545,
+        "arm_target_rate_jump_max_rad_s": 0.29998622238636014,
+        "hand_desired_angle_jump_max_rad": 0.004654196952396106,
+        "observed_arm_velocity_peak_rad_s": 0.6139748096466064,
+        "observed_arm_acceleration_peak_rad_s2": 68.05577876905886,
+        "window": "six control steps before to36 after, limited by native termination"
+      },
+      {
+        "episode": 26,
+        "step": 221,
+        "arm_target_rate_jump_max_rad_s": 0.24514491856098175,
+        "hand_desired_angle_jump_max_rad": 0.013770093795548277,
+        "observed_arm_velocity_peak_rad_s": 0.4666856527328491,
+        "observed_arm_acceleration_peak_rad_s2": 26.665907810863967,
+        "window": "six control steps before to36 after, limited by native termination"
+      }
+    ],
+    "recovery_to_next_takeover": [
+      {
+        "episode": 18,
+        "recovery_step": 288,
+        "next_takeover_step": 425,
+        "gap_control_steps": 137
+      },
+      {
+        "episode": 18,
+        "recovery_step": 463,
+        "next_takeover_step": 504,
+        "gap_control_steps": 41
+      },
+      {
+        "episode": 19,
+        "recovery_step": 228,
+        "next_takeover_step": 287,
+        "gap_control_steps": 59
+      },
+      {
+        "episode": 19,
+        "recovery_step": 318,
+        "next_takeover_step": 389,
+        "gap_control_steps": 71
+      },
+      {
+        "episode": 19,
+        "recovery_step": 420,
+        "next_takeover_step": 461,
+        "gap_control_steps": 41
+      },
+      {
+        "episode": 19,
+        "recovery_step": 492,
+        "next_takeover_step": 545,
+        "gap_control_steps": 53
+      }
+    ],
+    "all_observed_retakeovers_respect_30_step_cooldown": true,
+    "candidate_decisions": 2839,
+    "positive_compute_overlap_decisions": 2647,
+    "mean_compute_overlap_ms": 2.757680355004511,
+    "insert_stage_labeled_selected_commands": 0,
+    "scope": "Legal records only. Boundary statistics are descriptive, not evidence of grasp success. Stage label transitions may precede the corresponding B command by one inference block; zero insert labels means no insertion invocation, a nonzero label count is not insertion success. Empty boundary/gap denominators are unmeasured, not zero-jump success."
+  }
+}

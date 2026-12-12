@@ -1,0 +1,7 @@
+{
+  "archive": "/home/CNS2025331827/docs/play2perfect_agent/outputs/direct_handoff_review_20261212/private_evidence_20261212.tar.gz",
+  "sha256": "9c21258c9c42477d97f6e87474962a6c8a3c06fedbe322f04426806077b3728f",
+  "bytes": 1848800124,
+  "wall_s": 33.26907881296938,
+  "scope": "Private local evidence, not uploaded; frozen sources/checkpoints/trajectories/videos and current guidance included. Installed IsaacSim/Python environment is not bundled. Symlinks preserve research-machine layout; not advertised as a self-contained cross-machine environment."
+}

@@ -1,0 +1,20 @@
+{
+  "new_round_initial_git": "8066b50",
+  "runtime_freeze_git": "443dac9",
+  "checks": {
+    "060_final_freeze_direct": {
+      "files": 861,
+      "mismatches": []
+    },
+    "066_replication_freeze": {
+      "files": 863,
+      "mismatches": []
+    },
+    "070_early_overlap_protocol": {
+      "files": 853,
+      "mismatches": []
+    }
+  },
+  "effective_ancestors": [],
+  "effective_project_overrides": []
+}

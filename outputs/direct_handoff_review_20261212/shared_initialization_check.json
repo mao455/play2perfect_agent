@@ -1,0 +1,5 @@
+{
+  "model_tensors_identical": true,
+  "tensor_count": 13,
+  "scope": "Independent RL streams103/104 share exactly the same supervised model initialization; file hashes differ because checkpoint metadata/RNG differ."
+}

@@ -1,0 +1,28 @@
+{
+  "source": "First120 legal control records of frozen before condition, episode0; no privileged file read",
+  "configured_physics_dt_s": 0.00833333333,
+  "configured_control_dt_s": 0.01666666666,
+  "native_physics_clock_delta_median_s": 0.01666666753590107,
+  "native_physics_clock_delta_range_s": [
+    0.01666666753590107,
+    0.01666666753590107
+  ],
+  "camera_internal_accumulated_dt_delta_median_s": [
+    0.02499997615814209,
+    0.02499997615814209,
+    0.02499997615814209
+  ],
+  "camera_frame_delta_range": [
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1
+    ]
+  ],
+  "scope": "Camera accumulated-dt counters include explicit force updates and are not exposure timestamps. Native physics clock is logged separately; host receipt time and candidate computation times are also recorded."
+}

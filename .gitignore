@@ -10,3 +10,7 @@ outputs/final_review_20261212/*.bundle
 outputs/final_review_20261212/archive_manifest.json
 outputs/final_review_20261212/delivery.json
 outputs/final_review_20261212/archive.sha256
+
+# Private direct-handoff study archives; metadata and reports are versioned.
+outputs/direct_handoff_review_20261212/*.tar.gz
+outputs/direct_handoff_review_20261212/*.bundle

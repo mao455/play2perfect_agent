@@ -1,0 +1,17 @@
+{
+  "status": "preregistered before any privileged audit is read",
+  "purpose": "Rule out a single stochastic RL training run as the explanation for the current lack of benefit. The existing primary frozen tests and candidate are unchanged.",
+  "source": "runs/054_synergy_pinch_ppo_s103/source",
+  "initial_checkpoint": "runs/050_synergy_dagger_initial/initial.pt",
+  "training_seed": 104,
+  "training_environment_seed": 1204000,
+  "decisions": 8192,
+  "reward": "pinch",
+  "action_space": "cartesian_synergy",
+  "prefix_steps": 0,
+  "new_confirmation_instances": [1230000, 1230031],
+  "episodes_per_confirmation_condition": 32,
+  "conditions": ["same initialization before RL", "independently trained seed104 after RL"],
+  "boundary": "All physical truth files remain unread until this independent training and its separately frozen confirmation tests finish. Do not tune the algorithm, select checkpoints or choose a winner from physical audit or interim test results. The final8192 checkpoint is mandatory.",
+  "interpretation": "Independent RL random stream and training reset sequence with a shared, fixed supervised initialization; not independent supervised datasets or a claim of stability from repeated episodes."
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "run": "067_replication_before_continuous",
+    "episode": 21,
+    "requested_step": 0,
+    "actual_step": 0,
+    "source": "runs/067_replication_before_continuous/legal_ep0021_step0000.npz"
+  },
+  {
+    "run": "067_replication_before_continuous",
+    "episode": 21,
+    "requested_step": 468,
+    "actual_step": 480,
+    "source": "runs/067_replication_before_continuous/legal_ep0021_step0480.npz"
+  },
+  {
+    "run": "067_replication_before_continuous",
+    "episode": 21,
+    "requested_step": 528,
+    "actual_step": 540,
+    "source": "runs/067_replication_before_continuous/legal_ep0021_step0540.npz"
+  },
+  {
+    "run": "068_replication_after_continuous",
+    "episode": 21,
+    "requested_step": 0,
+    "actual_step": 0,
+    "source": "runs/068_replication_after_continuous/legal_ep0021_step0000.npz"
+  },
+  {
+    "run": "068_replication_after_continuous",
+    "episode": 21,
+    "requested_step": 468,
+    "actual_step": 480,
+    "source": "runs/068_replication_after_continuous/legal_ep0021_step0480.npz"
+  },
+  {
+    "run": "068_replication_after_continuous",
+    "episode": 21,
+    "requested_step": 528,
+    "actual_step": 540,
+    "source": "runs/068_replication_after_continuous/legal_ep0021_step0540.npz"
+  }
+]

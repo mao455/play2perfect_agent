@@ -1,0 +1,42 @@
+{
+  "061_final_before_continuous": {
+    "attempts": 32,
+    "robot_qpos_qvel": 32,
+    "object_position_orientation": 32,
+    "hole_position_orientation": 32,
+    "table_heights": 32,
+    "geometry_assets": 1
+  },
+  "062_final_after_continuous": {
+    "attempts": 32,
+    "robot_qpos_qvel": 32,
+    "object_position_orientation": 32,
+    "hole_position_orientation": 32,
+    "table_heights": 32,
+    "geometry_assets": 1
+  },
+  "063_final_after_fixed": {
+    "attempts": 32,
+    "robot_qpos_qvel": 32,
+    "object_position_orientation": 32,
+    "hole_position_orientation": 32,
+    "table_heights": 32,
+    "geometry_assets": 1
+  },
+  "067_replication_before_continuous": {
+    "attempts": 32,
+    "robot_qpos_qvel": 32,
+    "object_position_orientation": 32,
+    "hole_position_orientation": 32,
+    "table_heights": 32,
+    "geometry_assets": 1
+  },
+  "068_replication_after_continuous": {
+    "attempts": 32,
+    "robot_qpos_qvel": 32,
+    "object_position_orientation": 32,
+    "hole_position_orientation": 32,
+    "table_heights": 32,
+    "geometry_assets": 1
+  }
+}

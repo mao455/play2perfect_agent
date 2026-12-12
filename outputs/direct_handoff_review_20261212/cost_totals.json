@@ -1,0 +1,10 @@
+{
+  "control_steps": 280661,
+  "resets": 1081,
+  "environment_ppo_updates": 652,
+  "distillation_updates": 13120,
+  "wall_s": 9818.545610789908,
+  "complete_episodes": 538,
+  "native_success": 0,
+  "scope": "Receipted new-round runs only; includes failed timing collection, all prefixes and partial episodes. Wall seconds sum process/offline receipts, not exclusive GPU hours or elapsed project time. Some analysis/developer time and startup implicit physics are unmeasured."
+}
