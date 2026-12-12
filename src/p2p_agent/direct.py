@@ -17,14 +17,14 @@ from .receiver_top import estimate_receiver_top
 
 class Tracker:
     def __init__(self, spec, calibration):
-        self.spec=spec; self.calibration=calibration; self.kin=Kinematics(spec)
+        self.spec=spec; self.calibration=calibration; self.kin=Kinematics(spec); self.reward_variant='comotion'
         self.limits=np.asarray(spec['joint_limits_rad']); self.reset()
 
     def reset(self):
         self.last_action=np.zeros(29); self.estimate=None; self.estimate_tick=-1000
         self.last_frame=None; self.tick=0; self.reference=[]; self.window=deque(maxlen=12)
         self.origin=None; self.minimum_wrist_z=float('inf'); self.z0=None; self.stable=False; self.fresh=False; self.max_lift=0.
-        self.previous_potential=0.; self.trace={}; self.last_reward_key=None; self.ever_stable=False
+        self.previous_potential=0.; self.trace={}; self.last_reward_key=None; self.ever_stable=False; self.lift_comotion=False; self.comotion_tick=None
 
     def update(self, packet):
         q=packet['qpos'][0].astype(float); self.fk=self.kin.fk(q); self.wrist=self.fk['iiwa14_link_7']
@@ -41,19 +41,25 @@ class Tracker:
                 if self.tick<=60:self.reference.append(e['z_low'])
                 if self.reference:self.z0=float(np.median(self.reference))
                 local_center=self.wrist[:3,:3].T@(e['center']-self.wrist[:3,3])
-                self.window.append((self.tick,e['z_low'],local_center,self.wrist[:3,3].copy()))
+                self.window.append((self.tick,e['z_low'],local_center,self.wrist[:3,3].copy(),e['center'].copy()))
             else:self.window.clear()
         age=self.tick-self.estimate_tick
         lift=0. if self.estimate is None or self.z0 is None else self.estimate['z_low']-self.z0
         recent=list(self.window)[-6:]
-        stable=(len(recent)==6 and recent[-1][0]-recent[0][0]>=30 and age<=6
+        if age>30 or lift<.015:self.lift_comotion=False
+        if len(recent)==6 and age==0:
+            first,last=recent[0],recent[-1]
+            if (last[0]-first[0]>=30 and last[4][2]-first[4][2]>.015 and last[3][2]-first[3][2]>.010
+                and last[1]-first[1]>.015 and np.linalg.norm(last[2]-first[2])<.012):
+                self.lift_comotion=True;self.comotion_tick=self.tick
+        stable=(self.lift_comotion and len(recent)==6 and recent[-1][0]-recent[0][0]>=30 and age<=6
                 and self.tick>60 and min(x[1]-self.z0 for x in recent)>.035
                 and np.max(np.std([x[2] for x in recent],axis=0))<.018
                 and self.wrist[2,3]-self.minimum_wrist_z>.025)
         self.stable=bool(stable); self.ever_stable|=self.stable
         if age<=6:self.max_lift=max(self.max_lift,lift)
         self.trace={'fresh_estimate':bool(self.fresh and age==0),'estimate_tick':self.estimate_tick,
-                    'estimate_age_steps':age,'lift_proxy_m':float(lift),'stable_proxy':self.stable,
+                    'estimate_age_steps':age,'lift_proxy_m':float(lift),'stable_proxy':self.stable,'lift_comotion_verified':self.lift_comotion,'comotion_tick':self.comotion_tick,
                     'window_unique_frames':len(recent),'reference_ready':len(self.reference)>=3,'wrist_rise_from_observed_min_m':float(self.wrist[2,3]-self.minimum_wrist_z),
                     'center_rgb':None if self.estimate is None else self.estimate['center'].tolist()}
         self.tick+=1
@@ -84,7 +90,18 @@ class Tracker:
         if self.trace['fresh_estimate'] and self.estimate_tick!=self.last_reward_key:
             self.last_reward_key=self.estimate_tick
             d=float(np.linalg.norm(self.estimate['center']-self.grip))
-            potential=np.exp(-d/.08)+5*max(0.,min(self.trace['lift_proxy_m']-.025,.15))
+            potential=np.exp(-d/.08)+(5*max(0.,min(self.trace['lift_proxy_m']-.025,.15)) if self.lift_comotion else 0.)
+            pinch=0.
+            if self.reward_variant=='pinch':
+                tips=np.array([self.fk[n][:3,3] for n in ['left_thumb_fingertip','left_index_fingertip','left_middle_fingertip']])
+                cloud=self.estimate['cloud_rgb'];distances=np.sqrt(((cloud[:,None,:]-tips[None,:,:])**2).sum(-1)).min(0)
+                axis=self.estimate['axis_3d'];relative=tips-self.estimate['center'];radial=relative-np.outer(relative@axis,axis)
+                for i in [1,2]:
+                    opposite=max(0.,-float(radial[0]@radial[i])/(np.linalg.norm(radial[0])*np.linalg.norm(radial[i])+1e-8))
+                    same_section=np.exp(-((tips[0]-tips[i])@axis/.05)**2)
+                    pinch=max(pinch,float(np.exp(-(distances[0]+distances[i])/.03)*opposite*same_section))
+                potential+=.75*pinch
+            self.trace['pinch_proxy']=pinch
             r+=2*(potential-self.previous_potential)+.15*float(self.stable)
             self.previous_potential=potential
         return r
@@ -163,12 +180,13 @@ class TransportB:
 class Handoff:
     def __init__(self,mode):self.mode=mode;self.reset()
     def reset(self):
-        self.owner='A';self.start=None;self.bridge=None;self.events=[];self.bad=0;self.takeover_tick=None;self.start_wrist=None;self.start_distance=None;self.valid_after=0;self.post_success=False;self.ever_stable=False;self.start_object=None;self.start_object_goal_distance=None;self.attempts=[];self.current_attempt=None
+        self.owner='A';self.start=None;self.bridge=None;self.events=[];self.bad=0;self.takeover_tick=None;self.start_wrist=None;self.start_distance=None;self.valid_after=0;self.post_success=False;self.ever_stable=False;self.start_object=None;self.start_object_goal_distance=None;self.attempts=[];self.current_attempt=None;self.fixed_ticks=0
     def select(self,a,b,tracker,policy_b):
         self.ever_stable|=tracker.stable
         ready=policy_b.trace.get('ready',False)
         lift=tracker.trace['lift_proxy_m']; age=tracker.trace['estimate_age_steps']
-        trigger=(ready and lift>.04) if self.mode=='fixed' else (ready and tracker.stable and np.linalg.norm(a[:7]-b[:7])<4.5)
+        self.fixed_ticks=self.fixed_ticks+1 if ready and lift>.04 and age<=12 else 0
+        trigger=(self.fixed_ticks>=12) if self.mode=='fixed' else (ready and tracker.stable and np.linalg.norm(a[:7]-b[:7])<4.5)
         if self.mode=='none':trigger=False
         tick=tracker.tick-1
         if self.owner=='A' and trigger:

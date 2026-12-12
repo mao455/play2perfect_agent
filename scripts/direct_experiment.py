@@ -4,8 +4,9 @@ import argparse,os,sys,json,time,hashlib,shutil,traceback
 ROOT=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--mode',choices=['collect','train','eval'],required=True)
 p.add_argument('--episodes',type=int,default=16);p.add_argument('--decisions',type=int,default=8192);p.add_argument('--env-seed',type=int,default=1200000);p.add_argument('--train-seed',type=int,default=101);p.add_argument('--checkpoint');p.add_argument('--handoff',choices=['none','fixed','continuous'],default='none')
-p.add_argument('--action-space',choices=['native','cartesian'],default='native')
+p.add_argument('--action-space',choices=['native','cartesian','cartesian_synergy'],default='native')
 p.add_argument('--warmup-steps',type=int,default=0)
+p.add_argument('--reward',choices=['comotion','pinch'],default='comotion')
 args=p.parse_args();out=Path(args.out).resolve();out.mkdir(parents=True,exist_ok=False);start=time.monotonic()
 def write(n,v):(out/n).write_text(json.dumps(v,indent=2,ensure_ascii=False,default=str))
 write('request.json',vars(args));(out/'pid').write_text(str(os.getpid()))
@@ -26,22 +27,22 @@ try:
  from p2p_agent.learning import ppo_update
  env=make_env(args.env_seed);packet=env.reset_legal(args.env_seed);faulthandler.cancel_dump_traceback_later()
  spec=env.public_spec();cal=env.camera_parameters();write('public_spec.json',spec);write('camera_initial.json',cal);write('native_config.json',env.cfg.to_dict())
- tracker=Tracker(spec,cal);bpolicy=TransportB(spec,cal);switch=Handoff(args.handoff)
+ tracker=Tracker(spec,cal);tracker.reward_variant=args.reward;bpolicy=TransportB(spec,cal);switch=Handoff(args.handoff)
  teacher=VisualGrasp(spec,cal,variant='visual_v7') if args.mode=='collect' else None
  approach=VisualGrasp(spec,cal,variant='visual_v7') if args.warmup_steps else None
  if approach is not None and (args.mode!='train' or args.handoff!='none'):raise ValueError('Curriculum prefix is training-only, no downstream')
  tracker.update(packet)
  from p2p_agent.cartesian import CartesianAdapter,features as cartesian_features
- adapter=CartesianAdapter(tracker.kin,spec['joint_limits_rad']) if args.action_space=='cartesian' else None
+ adapter=CartesianAdapter(tracker.kin,spec['joint_limits_rad'],synergy=args.action_space=='cartesian_synergy') if args.action_space.startswith('cartesian') else None
  def current_features():return cartesian_features(tracker,packet) if adapter is not None else tracker.features(packet)
  f=current_features()
  with torch.random.fork_rng():
-  torch.manual_seed(args.train_seed);model=DirectActorCritic(len(f),28 if adapter is not None else 29)
+  torch.manual_seed(args.train_seed);model=DirectActorCritic(len(f),12 if args.action_space=='cartesian_synergy' else 28 if adapter is not None else 29)
  gen=torch.Generator().manual_seed(args.train_seed)
  if args.checkpoint:model.load_state_dict(torch.load(args.checkpoint,map_location='cpu',weights_only=False)['model'])
  opt=torch.optim.Adam(model.parameters(),lr=1e-4)
  def save(n):
-  torch.save({'model':model.state_dict(),'feature_dim':len(f),'optimizer':opt.state_dict(),'policy_rng_state':gen.get_state(),'decisions':decision,'updates':updates,'train_seed':args.train_seed,'protocol':'direct_command_v2','action_space':args.action_space,'actor_decisions':actor_decisions},out/n)
+  torch.save({'model':model.state_dict(),'feature_dim':len(f),'optimizer':opt.state_dict(),'policy_rng_state':gen.get_state(),'decisions':decision,'updates':updates,'train_seed':args.train_seed,'protocol':'direct_command_v2','action_space':args.action_space,'actor_decisions':actor_decisions,'reward':args.reward},out/n)
   write(n+'.sha256',{'sha256':hashlib.sha256((out/n).read_bytes()).hexdigest()})
  save('before.pt');ep_return=0.;previous_action=np.zeros(29)
  while (decision<args.decisions if args.mode=='train' else ep<args.episodes):

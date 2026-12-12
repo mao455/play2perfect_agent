@@ -32,3 +32,11 @@ def test_cartesian_native_mapping_uses_public_kinematics_only():
  a=adapter.command(np.zeros(28),packet['qpos'][0]);assert a.shape==(29,) and np.isfinite(a).all() and np.max(np.abs(a))<=1
  np.testing.assert_allclose(a[:7],0,atol=1e-6)
  assert len(features(t,packet))==131
+
+def test_synergy_preserves_real_program_hand_targets():
+ from p2p_agent.cartesian import CartesianAdapter
+ p=ROOT/'runs/041_collect_direct_bootstrap';s=json.loads((p/'public_spec.json').read_text());c=json.loads((p/'camera_initial.json').read_text());t=Tracker(s,c)
+ adapter=CartesianAdapter(t.kin,s['joint_limits_rad'],synergy=True);d=np.load(p/'own_program_data.npz')
+ for native in d['actions'][::101]:
+  z28=np.r_[np.zeros(6),native[7:]];z12=adapter.compress(z28)
+  np.testing.assert_allclose(adapter.decode_hand(z12),native[7:],atol=1e-6)
