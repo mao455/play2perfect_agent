@@ -1,0 +1,8 @@
+run,episode,complete,steps,decisions,active_decisions,active_control_steps,first_active_step_zero_based,remaining_no_subgoal_reset_s,last_active_step,changed_skill_commands,terminated,truncated
+011_ppo_revised_reward,0,True,46,8,8,46,0,10.016666666666667,45,46,True,False
+011_ppo_revised_reward,1,True,601,101,101,601,0,10.016666666666667,600,601,False,True
+011_ppo_revised_reward,2,True,56,10,10,56,0,10.016666666666667,55,56,True,False
+011_ppo_revised_reward,3,True,601,101,101,601,0,10.016666666666667,600,601,False,True
+011_ppo_revised_reward,4,True,601,101,101,601,0,10.016666666666667,600,601,False,True
+011_ppo_revised_reward,5,True,30,5,5,30,0,10.016666666666667,29,30,True,False
+011_ppo_revised_reward,6,False,534,89,89,534,0,10.016666666666667,533,534,,

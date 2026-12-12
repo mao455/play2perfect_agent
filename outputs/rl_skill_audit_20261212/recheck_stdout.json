@@ -1,0 +1,405 @@
+[
+  {
+    "run": "011_ppo_revised_reward",
+    "origin": "本次从既有记录补算",
+    "control_steps": 2469,
+    "decisions": 415,
+    "active_decisions": 415,
+    "active_decision_percent": 100.0,
+    "active_control_steps": 2469,
+    "active_control_percent": 100.0,
+    "changed_active_commands_gt_1e7": 2469,
+    "changed_active_commands_exact": 2469,
+    "action_recomposition_max_abs_error": 5.960464477539063e-08,
+    "episodes_countable": 7,
+    "complete_episodes": 6,
+    "partial_episodes": 1,
+    "active_episodes": 7,
+    "never_active_episodes": 0,
+    "first_active_step": {
+      "n": 7,
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "remaining_no_subgoal_reset_s": {
+      "n": 7,
+      "median": 10.016666666666667,
+      "min": 10.016666666666667,
+      "max": 10.016666666666667
+    },
+    "active_decisions_per_active_episode": {
+      "n": 7,
+      "median": 89.0,
+      "min": 5.0,
+      "max": 101.0
+    },
+    "active_controls_per_active_episode": {
+      "n": 7,
+      "median": 534.0,
+      "min": 30.0,
+      "max": 601.0
+    },
+    "phase_statistics_exact": false,
+    "stage_rows": [
+      {
+        "run": "011_ppo_revised_reward",
+        "stage_at_decision_end": "insert",
+        "decisions": 0,
+        "active_decisions": 0,
+        "decisions_percent_total": 0.0,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": null,
+        "episodes_ever_in_stage": 0,
+        "control_steps": 0,
+        "changed_commands": 0
+      },
+      {
+        "run": "011_ppo_revised_reward",
+        "stage_at_decision_end": "retract",
+        "decisions": 0,
+        "active_decisions": 0,
+        "decisions_percent_total": 0.0,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": null,
+        "episodes_ever_in_stage": 0,
+        "control_steps": 0,
+        "changed_commands": 0
+      },
+      {
+        "run": "011_ppo_revised_reward",
+        "stage_at_decision_end": "unknown",
+        "decisions": 415,
+        "active_decisions": 415,
+        "decisions_percent_total": 100.0,
+        "active_percent_total": 100.0,
+        "active_percent_within_stage": 100.0,
+        "episodes_ever_in_stage": 7,
+        "control_steps": 2469,
+        "changed_commands": 2469
+      }
+    ],
+    "native_timeout_remaining_caveat": "Nominal remaining from reset only; per-step native timer/subgoal reset was not logged. Native timeout is reset by subgoal success."
+  },
+  {
+    "run": "014_ppo_recovered_continue",
+    "origin": "本次从既有记录补算",
+    "control_steps": 24366,
+    "decisions": 4096,
+    "active_decisions": 4096,
+    "active_decision_percent": 100.0,
+    "active_control_steps": 24366,
+    "active_control_percent": 100.0,
+    "changed_active_commands_gt_1e7": 24366,
+    "changed_active_commands_exact": 24366,
+    "action_recomposition_max_abs_error": 5.960464477539063e-08,
+    "episodes_countable": 48,
+    "complete_episodes": 47,
+    "partial_episodes": 1,
+    "active_episodes": 48,
+    "never_active_episodes": 0,
+    "first_active_step": {
+      "n": 48,
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "remaining_no_subgoal_reset_s": {
+      "n": 48,
+      "median": 10.016666666666667,
+      "min": 10.016666666666667,
+      "max": 10.016666666666667
+    },
+    "active_decisions_per_active_episode": {
+      "n": 48,
+      "median": 101.0,
+      "min": 7.0,
+      "max": 101.0
+    },
+    "active_controls_per_active_episode": {
+      "n": 48,
+      "median": 601.0,
+      "min": 39.0,
+      "max": 601.0
+    },
+    "phase_statistics_exact": false,
+    "stage_rows": [
+      {
+        "run": "014_ppo_recovered_continue",
+        "stage_at_decision_end": "insert",
+        "decisions": 0,
+        "active_decisions": 0,
+        "decisions_percent_total": 0.0,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": null,
+        "episodes_ever_in_stage": 0,
+        "control_steps": 0,
+        "changed_commands": 0
+      },
+      {
+        "run": "014_ppo_recovered_continue",
+        "stage_at_decision_end": "retract",
+        "decisions": 0,
+        "active_decisions": 0,
+        "decisions_percent_total": 0.0,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": null,
+        "episodes_ever_in_stage": 0,
+        "control_steps": 0,
+        "changed_commands": 0
+      },
+      {
+        "run": "014_ppo_recovered_continue",
+        "stage_at_decision_end": "unknown",
+        "decisions": 4096,
+        "active_decisions": 4096,
+        "decisions_percent_total": 100.0,
+        "active_percent_total": 100.0,
+        "active_percent_within_stage": 100.0,
+        "episodes_ever_in_stage": 48,
+        "control_steps": 24366,
+        "changed_commands": 24366
+      }
+    ],
+    "native_timeout_remaining_caveat": "Nominal remaining from reset only; per-step native timer/subgoal reset was not logged. Native timeout is reset by subgoal success."
+  },
+  {
+    "run": "021_independent_grasp_seed73",
+    "origin": "本次从既有记录补算",
+    "control_steps": 26832,
+    "decisions": 4511,
+    "active_decisions": 4511,
+    "active_decision_percent": 100.0,
+    "active_control_steps": 26832,
+    "active_control_percent": 100.0,
+    "changed_active_commands_gt_1e7": 26832,
+    "changed_active_commands_exact": 26832,
+    "action_recomposition_max_abs_error": 5.960464477539063e-08,
+    "episodes_countable": 50,
+    "complete_episodes": 49,
+    "partial_episodes": 1,
+    "active_episodes": 50,
+    "never_active_episodes": 0,
+    "first_active_step": {
+      "n": 50,
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "remaining_no_subgoal_reset_s": {
+      "n": 50,
+      "median": 10.016666666666667,
+      "min": 10.016666666666667,
+      "max": 10.016666666666667
+    },
+    "active_decisions_per_active_episode": {
+      "n": 50,
+      "median": 101.0,
+      "min": 4.0,
+      "max": 101.0
+    },
+    "active_controls_per_active_episode": {
+      "n": 50,
+      "median": 601.0,
+      "min": 20.0,
+      "max": 601.0
+    },
+    "phase_statistics_exact": true,
+    "stage_rows": [
+      {
+        "run": "021_independent_grasp_seed73",
+        "stage_at_decision_end": "approach",
+        "decisions": 2629,
+        "active_decisions": 2629,
+        "decisions_percent_total": 58.27976058523609,
+        "active_percent_total": 58.27976058523609,
+        "active_percent_within_stage": 100.0,
+        "episodes_ever_in_stage": 50,
+        "control_steps": 15791,
+        "changed_commands": 15791
+      },
+      {
+        "run": "021_independent_grasp_seed73",
+        "stage_at_decision_end": "close",
+        "decisions": 347,
+        "active_decisions": 347,
+        "decisions_percent_total": 7.6923076923076925,
+        "active_percent_total": 7.6923076923076925,
+        "active_percent_within_stage": 100.0,
+        "episodes_ever_in_stage": 36,
+        "control_steps": 2124,
+        "changed_commands": 2124
+      },
+      {
+        "run": "021_independent_grasp_seed73",
+        "stage_at_decision_end": "lift",
+        "decisions": 1535,
+        "active_decisions": 1535,
+        "decisions_percent_total": 34.027931722456216,
+        "active_percent_total": 34.027931722456216,
+        "active_percent_within_stage": 100.0,
+        "episodes_ever_in_stage": 36,
+        "control_steps": 8917,
+        "changed_commands": 8917
+      },
+      {
+        "run": "021_independent_grasp_seed73",
+        "stage_at_decision_end": "insert",
+        "decisions": 0,
+        "active_decisions": 0,
+        "decisions_percent_total": 0.0,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": null,
+        "episodes_ever_in_stage": 0,
+        "control_steps": 0,
+        "changed_commands": 0
+      },
+      {
+        "run": "021_independent_grasp_seed73",
+        "stage_at_decision_end": "retract",
+        "decisions": 0,
+        "active_decisions": 0,
+        "decisions_percent_total": 0.0,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": null,
+        "episodes_ever_in_stage": 0,
+        "control_steps": 0,
+        "changed_commands": 0
+      }
+    ],
+    "native_timeout_remaining_caveat": "Nominal remaining from reset only; per-step native timer/subgoal reset was not logged. Native timeout is reset by subgoal success."
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "origin": "本次从既有记录补算",
+    "control_steps": 48701,
+    "decisions": 8192,
+    "active_decisions": 577,
+    "active_decision_percent": 7.04345703125,
+    "active_control_steps": 3312,
+    "active_control_percent": 6.800681710847827,
+    "changed_active_commands_gt_1e7": 3312,
+    "changed_active_commands_exact": 3312,
+    "action_recomposition_max_abs_error": 0.0,
+    "episodes_countable": 107,
+    "complete_episodes": 106,
+    "partial_episodes": 1,
+    "active_episodes": 16,
+    "never_active_episodes": 91,
+    "first_active_step": {
+      "n": 16,
+      "median": 371.0,
+      "min": 202.0,
+      "max": 539.0
+    },
+    "remaining_no_subgoal_reset_s": {
+      "n": 16,
+      "median": 3.833333333333333,
+      "min": 1.0333333333333334,
+      "max": 6.65
+    },
+    "active_decisions_per_active_episode": {
+      "n": 16,
+      "median": 33.0,
+      "min": 12.0,
+      "max": 54.0
+    },
+    "active_controls_per_active_episode": {
+      "n": 16,
+      "median": 190.0,
+      "min": 62.0,
+      "max": 314.0
+    },
+    "phase_statistics_exact": true,
+    "stage_rows": [
+      {
+        "run": "031_dexterity_ppo_seed91",
+        "stage_at_decision_end": "approach",
+        "decisions": 4527,
+        "active_decisions": 0,
+        "decisions_percent_total": 55.26123046875,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": 0.0,
+        "episodes_ever_in_stage": 107,
+        "control_steps": 27125,
+        "changed_commands": 27125
+      },
+      {
+        "run": "031_dexterity_ppo_seed91",
+        "stage_at_decision_end": "close",
+        "decisions": 553,
+        "active_decisions": 0,
+        "decisions_percent_total": 6.75048828125,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": 0.0,
+        "episodes_ever_in_stage": 57,
+        "control_steps": 3363,
+        "changed_commands": 3363
+      },
+      {
+        "run": "031_dexterity_ppo_seed91",
+        "stage_at_decision_end": "lift",
+        "decisions": 2535,
+        "active_decisions": 0,
+        "decisions_percent_total": 30.94482421875,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": 0.0,
+        "episodes_ever_in_stage": 57,
+        "control_steps": 14901,
+        "changed_commands": 14901
+      },
+      {
+        "run": "031_dexterity_ppo_seed91",
+        "stage_at_decision_end": "carry",
+        "decisions": 577,
+        "active_decisions": 577,
+        "decisions_percent_total": 7.04345703125,
+        "active_percent_total": 7.04345703125,
+        "active_percent_within_stage": 100.0,
+        "episodes_ever_in_stage": 16,
+        "control_steps": 3312,
+        "changed_commands": 3312
+      },
+      {
+        "run": "031_dexterity_ppo_seed91",
+        "stage_at_decision_end": "insert",
+        "decisions": 0,
+        "active_decisions": 0,
+        "decisions_percent_total": 0.0,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": null,
+        "episodes_ever_in_stage": 0,
+        "control_steps": 0,
+        "changed_commands": 0
+      },
+      {
+        "run": "031_dexterity_ppo_seed91",
+        "stage_at_decision_end": "retract",
+        "decisions": 0,
+        "active_decisions": 0,
+        "decisions_percent_total": 0.0,
+        "active_percent_total": 0.0,
+        "active_percent_within_stage": null,
+        "episodes_ever_in_stage": 0,
+        "control_steps": 0,
+        "changed_commands": 0
+      }
+    ],
+    "native_timeout_remaining_caveat": "Nominal remaining from reset only; per-step native timer/subgoal reset was not logged. Native timeout is reset by subgoal success.",
+    "cross_stage_decisions": {
+      "close->lift": 54,
+      "approach->close": 40,
+      "lift->carry": 16
+    },
+    "active_on_start_nonactive_stage": 16,
+    "ppo": {
+      "unique_actor_samples": 577,
+      "actor_sample_exposures": 2308,
+      "critic_sample_exposures": 32768,
+      "optimizer_minibatches": 256,
+      "actor_minibatches": 159,
+      "critic_only_minibatches": 97,
+      "rng_replay_matches_after_checkpoint": true
+    }
+  }
+]

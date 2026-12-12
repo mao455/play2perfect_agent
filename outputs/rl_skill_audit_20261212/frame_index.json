@@ -1,0 +1,226 @@
+[
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 16,
+    "requested_step": 299,
+    "actual_step": 298,
+    "source": "video RGB",
+    "handoff": 359
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 16,
+    "requested_step": 359,
+    "actual_step": 359,
+    "source": "original RGB",
+    "handoff": 359
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 16,
+    "requested_step": 419,
+    "actual_step": 418,
+    "source": "video RGB",
+    "handoff": 359
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 16,
+    "requested_step": 487,
+    "actual_step": 486,
+    "source": "video RGB",
+    "handoff": 359
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 29,
+    "requested_step": 479,
+    "actual_step": 478,
+    "source": "video RGB",
+    "handoff": 539
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 29,
+    "requested_step": 539,
+    "actual_step": 539,
+    "source": "original RGB",
+    "handoff": 539
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 29,
+    "requested_step": 599,
+    "actual_step": 598,
+    "source": "video RGB",
+    "handoff": 539
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 29,
+    "requested_step": 600,
+    "actual_step": 600,
+    "source": "original RGB",
+    "handoff": 539
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 42,
+    "requested_step": 275,
+    "actual_step": 274,
+    "source": "video RGB",
+    "handoff": 335
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 42,
+    "requested_step": 335,
+    "actual_step": 335,
+    "source": "original RGB",
+    "handoff": 335
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 42,
+    "requested_step": 395,
+    "actual_step": 394,
+    "source": "video RGB",
+    "handoff": 335
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 42,
+    "requested_step": 600,
+    "actual_step": 600,
+    "source": "original RGB",
+    "handoff": 335
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 55,
+    "requested_step": 250,
+    "actual_step": 250,
+    "source": "video RGB",
+    "handoff": 310
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 55,
+    "requested_step": 310,
+    "actual_step": 310,
+    "source": "original RGB",
+    "handoff": 310
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 55,
+    "requested_step": 370,
+    "actual_step": 370,
+    "source": "video RGB",
+    "handoff": 310
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 55,
+    "requested_step": 600,
+    "actual_step": 600,
+    "source": "original RGB",
+    "handoff": 310
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 65,
+    "requested_step": 227,
+    "actual_step": 226,
+    "source": "video RGB",
+    "handoff": 287
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 65,
+    "requested_step": 287,
+    "actual_step": 287,
+    "source": "original RGB",
+    "handoff": 287
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 65,
+    "requested_step": 347,
+    "actual_step": 346,
+    "source": "video RGB",
+    "handoff": 287
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 65,
+    "requested_step": 600,
+    "actual_step": 600,
+    "source": "original RGB",
+    "handoff": 287
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 89,
+    "requested_step": 142,
+    "actual_step": 142,
+    "source": "video RGB",
+    "handoff": 202
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 89,
+    "requested_step": 202,
+    "actual_step": 202,
+    "source": "original RGB",
+    "handoff": 202
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 89,
+    "requested_step": 262,
+    "actual_step": 262,
+    "source": "video RGB",
+    "handoff": 202
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 89,
+    "requested_step": 507,
+    "actual_step": 506,
+    "source": "video RGB",
+    "handoff": 202
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 0,
+    "requested_step": 0,
+    "actual_step": 0,
+    "source": "original RGB",
+    "handoff": null
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 0,
+    "requested_step": 120,
+    "actual_step": 120,
+    "source": "original RGB",
+    "handoff": null
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 0,
+    "requested_step": 240,
+    "actual_step": 240,
+    "source": "original RGB",
+    "handoff": null
+  },
+  {
+    "run": "031_dexterity_ppo_seed91",
+    "episode": 0,
+    "requested_step": 600,
+    "actual_step": 600,
+    "source": "original RGB",
+    "handoff": null
+  }
+]

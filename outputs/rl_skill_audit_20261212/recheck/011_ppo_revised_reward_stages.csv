@@ -1,0 +1,4 @@
+run,stage_at_decision_end,decisions,active_decisions,decisions_percent_total,active_percent_total,active_percent_within_stage,episodes_ever_in_stage,control_steps,changed_commands
+011_ppo_revised_reward,insert,0,0,0.0,0.0,,0,0,0
+011_ppo_revised_reward,retract,0,0,0.0,0.0,,0,0,0
+011_ppo_revised_reward,unknown,415,415,100.0,100.0,100.0,7,2469,2469

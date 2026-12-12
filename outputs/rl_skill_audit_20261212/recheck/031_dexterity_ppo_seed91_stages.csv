@@ -1,0 +1,7 @@
+run,stage_at_decision_end,decisions,active_decisions,decisions_percent_total,active_percent_total,active_percent_within_stage,episodes_ever_in_stage,control_steps,changed_commands
+031_dexterity_ppo_seed91,approach,4527,0,55.26123046875,0.0,0.0,107,27125,27125
+031_dexterity_ppo_seed91,close,553,0,6.75048828125,0.0,0.0,57,3363,3363
+031_dexterity_ppo_seed91,lift,2535,0,30.94482421875,0.0,0.0,57,14901,14901
+031_dexterity_ppo_seed91,carry,577,577,7.04345703125,7.04345703125,100.0,16,3312,3312
+031_dexterity_ppo_seed91,insert,0,0,0.0,0.0,,0,0,0
+031_dexterity_ppo_seed91,retract,0,0,0.0,0.0,,0,0,0

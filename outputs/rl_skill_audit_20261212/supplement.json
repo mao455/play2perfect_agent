@@ -1,0 +1,111 @@
+{
+  "origin": "本次从既有记录补算，同状态单步代数反事实，不是双轨迹因果对照",
+  "active_commands": 3312,
+  "active_commands_before_first_actor_update": 395,
+  "active_commands_with_nonzero_current_mean_effect": 2917,
+  "active_commands_changed_vs_same_noise_zero_actor_mean": 2917,
+  "logp_reconstruction_max_abs_error": 1.9073486328125e-06,
+  "active_decisions_with_valid_geometry_at_sampling": 404,
+  "active_decisions_sampling_stage": {
+    "lift": 16,
+    "carry": 561
+  },
+  "representative_traces": [
+    {
+      "episode": 16,
+      "handoff_step": 359,
+      "last_pre_action_step": 487,
+      "wrist_displacement_m": 0.21161625498007094,
+      "joint_displacement_L2_rad": 0.7459146976470947,
+      "hand_displacement_L2_rad": 0.2878412902355194,
+      "active_commands": 129,
+      "action_residual_L2_mean": 0.6473114490509033,
+      "first_trace_control_step": 389,
+      "last_trace_control_step": 479,
+      "target_distance_first_m": 0.3802815453822694,
+      "target_distance_last_m": 0.3941093695438647,
+      "target_angle_first_rad": 3.099871280388251,
+      "target_angle_last_rad": 2.7403842176988435
+    },
+    {
+      "episode": 29,
+      "handoff_step": 539,
+      "last_pre_action_step": 600,
+      "wrist_displacement_m": 0.07236465708580406,
+      "joint_displacement_L2_rad": 0.3532600402832031,
+      "hand_displacement_L2_rad": 0.17637066543102264,
+      "active_commands": 62,
+      "action_residual_L2_mean": 0.6304678916931152,
+      "first_trace_control_step": 569,
+      "last_trace_control_step": 599,
+      "target_distance_first_m": 0.19304311963133788,
+      "target_distance_last_m": 0.18561762793008274,
+      "target_angle_first_rad": 1.6763415134832038,
+      "target_angle_last_rad": 1.5675687648827288
+    },
+    {
+      "episode": 65,
+      "handoff_step": 287,
+      "last_pre_action_step": 600,
+      "wrist_displacement_m": 0.2921428757613239,
+      "joint_displacement_L2_rad": 1.9689509868621826,
+      "hand_displacement_L2_rad": 1.476586937904358,
+      "active_commands": 314,
+      "action_residual_L2_mean": 0.6691355109214783,
+      "first_trace_control_step": 299,
+      "last_trace_control_step": 599,
+      "target_distance_first_m": 0.41220445594941346,
+      "target_distance_last_m": 0.2486587135581088,
+      "target_angle_first_rad": 1.9448936946451054,
+      "target_angle_last_rad": 0.9693364847409913
+    },
+    {
+      "episode": 89,
+      "handoff_step": 202,
+      "last_pre_action_step": 507,
+      "wrist_displacement_m": 0.11994984183787948,
+      "joint_displacement_L2_rad": 1.5385262966156006,
+      "hand_displacement_L2_rad": 0.39524492621421814,
+      "active_commands": 306,
+      "action_residual_L2_mean": 0.6564053297042847,
+      "first_trace_control_step": 209,
+      "last_trace_control_step": 479,
+      "target_distance_first_m": 0.21147006256520315,
+      "target_distance_last_m": 0.1256610946312999,
+      "target_angle_first_rad": 1.592259233600488,
+      "target_angle_last_rad": 1.2352663369986872
+    }
+  ],
+  "checkpoint_parameter_continuation": {
+    "011_ppo_revised_reward/after.pt -> 014_ppo_recovered_continue/before.pt": true
+  },
+  "011_after_checkpoint_keys": [
+    "model",
+    "feature_dim",
+    "decision",
+    "updates",
+    "train_seed",
+    "reward"
+  ],
+  "checkpoint_hashes": {
+    "runs/006_ppo_contact_pilot/checkpoint_000512.pt": "2fb4af77404f5684c1e93d2b02843e915ee22ec5f0d0b7ad8045b0f6b1793c67",
+    "runs/006_ppo_contact_pilot/before.pt": "ee996e5816b46876f780865c48ada2c62eccf24d3172cdb776bda5e6ae29a02e",
+    "runs/011_ppo_revised_reward/after.pt": "4be94b374bce3bbc0f358305e7f46d34f600bb1b69c2633abd870ae317130afa",
+    "runs/011_ppo_revised_reward/before.pt": "7b4e060a53c60ba12cb2f0cc5b5d43acd62af7c5bbcb3c21868b21e9cdd20290",
+    "runs/014_ppo_recovered_continue/checkpoint_000512.pt": "fb88b9a3454f72dd63e73b40ba0bca6921be670d850c4b09100762ff74f5699f",
+    "runs/014_ppo_recovered_continue/after.pt": "7bfdac9e761777ba8a359b9ee0a950718d2b4b78c04da2530e5b2aa3420dd770",
+    "runs/014_ppo_recovered_continue/before.pt": "12210500c51ce4ca1ee0ad144b6123d3d536312d407fbc2268d0f9d590eb8866",
+    "runs/021_independent_grasp_seed73/checkpoint_000512.pt": "a5161cf6dbee965b656a721d6f6482cc096c09a751882a928a8a10f64548ce97",
+    "runs/021_independent_grasp_seed73/after.pt": "60a3742204e2e615b8ede4c5c73a1d0b7a998aa1926b783370aa4ac5113ba34c",
+    "runs/021_independent_grasp_seed73/before.pt": "65ef49987ff6f3928ff089bad88ced3e2d52bb436405d48e6d3397102bded72f",
+    "runs/031_dexterity_ppo_seed91/checkpoint_000512.pt": "7feeea4f4631a11038edb7d522dd4a0c383dd52cac2790b52da6c022b8fadf07",
+    "runs/031_dexterity_ppo_seed91/after.pt": "e4b6e4062b36dc8e4a792a70c59201e198b5e4fccef83221a2d87d5e2d3848a0",
+    "runs/031_dexterity_ppo_seed91/before.pt": "02dd54d1ae88d35dfda6951e39be5da42ece7f0cdb5b08b75ca66382f9921379"
+  },
+  "historical_counterfactual_recomputed": {
+    "n": 577,
+    "nonzero": 577,
+    "mean_L2": 0.09301674365997314,
+    "max_L2": 0.1400357037782669
+  }
+}

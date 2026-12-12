@@ -1,0 +1,4 @@
+run,stage_at_decision_end,decisions,active_decisions,decisions_percent_total,active_percent_total,active_percent_within_stage,episodes_ever_in_stage,control_steps,changed_commands
+014_ppo_recovered_continue,insert,0,0,0.0,0.0,,0,0,0
+014_ppo_recovered_continue,retract,0,0,0.0,0.0,,0,0,0
+014_ppo_recovered_continue,unknown,4096,4096,100.0,100.0,100.0,48,24366,24366

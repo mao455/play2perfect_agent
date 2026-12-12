@@ -1,0 +1,6 @@
+run,stage_at_decision_end,decisions,active_decisions,decisions_percent_total,active_percent_total,active_percent_within_stage,episodes_ever_in_stage,control_steps,changed_commands
+021_independent_grasp_seed73,approach,2629,2629,58.27976058523609,58.27976058523609,100.0,50,15791,15791
+021_independent_grasp_seed73,close,347,347,7.6923076923076925,7.6923076923076925,100.0,36,2124,2124
+021_independent_grasp_seed73,lift,1535,1535,34.027931722456216,34.027931722456216,100.0,36,8917,8917
+021_independent_grasp_seed73,insert,0,0,0.0,0.0,,0,0,0
+021_independent_grasp_seed73,retract,0,0,0.0,0.0,,0,0,0
