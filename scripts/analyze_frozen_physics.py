@@ -11,6 +11,7 @@ outdir=Path(sys.argv[2]) if len(sys.argv)>2 else manifest.parent/'physical_audit
 # Check completion metadata for every condition before reading any privileged row.
 for c in protocol['conditions'].values():
  if not (ROOT/c['run']/'process_receipt.json').exists():raise RuntimeError('All preregistered conditions must finish before truth audit')
+ if len(json.loads((ROOT/c['run']/'results.json').read_text())['episodes'])!=protocol['episodes']:raise RuntimeError('Incomplete preregistered denominator')
 
 def geometry():
  a=np.stack(np.meshgrid(np.linspace(-.125,.125,51),[-.015,.015],[-.01,.01],indexing='ij'),-1).reshape(-1,3)
@@ -29,12 +30,13 @@ for name,c in protocol['conditions'].items():
   if r.get('event')=='issued':public[r['episode'],r['step']]=r
  truth=defaultdict(list)
  for line in (run/'isolated_physical_audit.jsonl').open():
-  r=json.loads(line);truth[r['episode']].append(r)
+  r=json.loads(line)
+  if r.get('phase')=='post':truth[r['episode']].append(r)
  episodes=json.loads((run/'episodes.json').read_text());rows=[]
  for ep in episodes:
   arr=truth[ep['episode']];pos=[];local=[];local_rot=[];clearance=[];wrists=[];steps=[];holes=[]
   for r in arr:
-   q=np.asarray(public[r['episode'],r['step']]['qpos']);w=kin.fk(q)['iiwa14_link_7'];p=np.array(r['object_position_w']);qo=np.array(r['object_quaternion_wxyz']);rot=Rotation.from_quat(qo[[1,2,3,0]]).as_matrix()
+   q=np.asarray(r['qpos_canonical']);w=kin.fk(q)['iiwa14_link_7'];p=np.array(r['object_position_w']);qo=np.array(r['object_quaternion_wxyz']);rot=Rotation.from_quat(qo[[1,2,3,0]]).as_matrix()
    hp=np.array(r['hole_position_w']);qh=np.array(r['hole_quaternion_wxyz']);hr=Rotation.from_quat(qh[[1,2,3,0]]).as_matrix()
    world=points@rot.T+p;in_hole=(world-hp)@hr
    # Public rectangular fixture wall top: z=.06, outer 80 mm, opening21x31 mm.
@@ -56,17 +58,17 @@ for name,c in protocol['conditions'].items():
    if event['event']!='takeover':continue
    hits=np.flatnonzero(steps==event['step'])
    if not len(hits):attempts.append({'step':event['step'],'outcome':'missing_observation'});continue
-   k=int(hits[0]);j=k+30
+   k=int(hits[0]);start_k=max(0,k-1);j=k+30
    if j>=len(arr):attempts.append({'step':event['step'],'outcome':'insufficient_post_window'});continue
-   target=holes[k]+np.array([0.,0.,.186]);start_dist=float(np.linalg.norm(pos[k]-target))
+   target=holes[k]+np.array([0.,0.,.186]);start_dist=float(np.linalg.norm(pos[start_k]-target))
    confirmed=False;at=None
    for t in range(j,len(arr)):
     if any(x['event']=='recover' and event['step']<x['step']<=steps[t] for x in ep.get('events',[])):break
     progress=start_dist-float(np.linalg.norm(pos[t]-target))
-    if held[t] and np.linalg.norm(pos[t]-pos[k])>.02 and progress>.015:
+    if held[t] and np.linalg.norm(pos[t]-pos[start_k])>.02 and progress>.015:
      confirmed=True;at=int(steps[t]);break
-   attempts.append({'step':event['step'],'held_at_takeover':bool(held[k]),'outcome':'observed_hold_and_progress' if confirmed else 'no_confirmed_hold_and_progress','confirmation_step':at})
-  row={'episode':ep['episode'],'env_seed':ep['env_seed'],'native_success':ep['native_success'],'observed_control_steps':len(arr),'physical_hold_reached':bool(held.any()),'first_physical_hold_step':int(steps[np.flatnonzero(held)[0]]) if held.any() else None,'software_hold_proxy':ep['stable_proxy_reached'],'handoff_attempts':attempts,'physical_post_progress_episode':any(a['outcome']=='observed_hold_and_progress' for a in attempts)}
+   attempts.append({'step':event['step'],'held_at_takeover':bool(held[start_k]),'outcome':'observed_hold_and_progress' if confirmed else 'no_confirmed_hold_and_progress','confirmation_step':at})
+  row={'episode':ep['episode'],'env_seed':ep['env_seed'],'native_success':ep['native_success'],'native_score_matches_audit':bool(arr[-1]['native_success'])==bool(ep['native_success']),'observed_control_steps':len(arr),'physical_hold_reached':bool(held.any()),'first_physical_hold_step':int(steps[np.flatnonzero(held)[0]]) if held.any() else None,'software_hold_proxy':ep['stable_proxy_reached'],'handoff_attempts':attempts,'physical_post_progress_episode':any(a['outcome']=='observed_hold_and_progress' for a in attempts)}
   rows.append(row)
   np.savez_compressed(dest/f'isolated_physical_derived_ep{ep["episode"]:04d}.npz',step=steps,held_window=held,static_support_clearance_m=clearance,object_position=pos,wrist_position=wrists)
  result={'scope':'Frozen post-test physical pose audit only. Clearance uses public cuboid geometry, not force/contact labels; 0.5-second observed windows. Native success remains separate. No post-termination stability inferred. Do not use this output to tune/train subsequent candidates.','episodes':rows,'n':len(rows),'native_success':sum(e['native_success'] for e in rows),'physical_hold':sum(e['physical_hold_reached'] for e in rows),'actual_takeovers':sum(len(e['handoff_attempts']) for e in rows),'physical_post_progress':sum(e['physical_post_progress_episode'] for e in rows)}

@@ -6,6 +6,7 @@ import json,hashlib
 
 def verify(args,root):
     if args.physical_audit and not args.freeze:raise ValueError('Physical audit requires a preregistered frozen evaluation')
+    if getattr(args,'mode',None)=='train' and args.handoff!='none':raise ValueError('Joint A/B training is not implemented; train independent A and evaluate handoff separately')
     if not args.freeze:return
     if args.mode!='eval' or args.warmup_steps:raise ValueError('Frozen native evaluation cannot train or use a curriculum prefix')
     d=json.loads(Path(args.freeze).read_text());c=d['conditions'][args.condition]
@@ -18,10 +19,12 @@ def verify(args,root):
 
 class PhysicalRecorder:
     def __init__(self,path):self.path=Path(path)
-    def record(self,env,episode,step):
+    def record(self,env,episode,step,phase='post',native_success=False):
         # Privileged truth stays in this isolated audit file, not packets, features,
         # rewards, selection, or controller memory. Sampling has no environment step.
-        row={'episode':episode,'step':step,'control_count':env.control_count,
+        row={'episode':episode,'step':step,'control_count':env.control_count,'phase':phase,'native_success':bool(native_success),
+             'qpos_canonical':env.robot.data.joint_pos[0,env._perm_lab_to_canon].detach().cpu().tolist(),
+             'qvel_canonical':env.robot.data.joint_vel[0,env._perm_lab_to_canon].detach().cpu().tolist(),
              'object_position_w':env.object.data.root_pos_w[0].detach().cpu().tolist(),
              'object_quaternion_wxyz':env.object.data.root_quat_w[0].detach().cpu().tolist(),
              'object_velocity_w':env.object.data.root_vel_w[0].detach().cpu().tolist(),

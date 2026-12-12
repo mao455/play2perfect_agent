@@ -46,3 +46,9 @@ def test_truth_audit_rejected_without_frozen_eval():
  import pytest
  with pytest.raises(ValueError,match='preregistered'):
   verify(SimpleNamespace(physical_audit=True,freeze=None),ROOT)
+
+def test_unsupported_joint_training_is_rejected():
+ from p2p_agent.frozen_audit import verify
+ import pytest
+ with pytest.raises(ValueError,match='Joint A/B training'):
+  verify(SimpleNamespace(physical_audit=False,freeze=None,mode='train',handoff='continuous'),ROOT)

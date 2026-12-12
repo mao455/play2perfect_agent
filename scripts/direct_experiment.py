@@ -33,6 +33,14 @@ try:
  from p2p_agent.baseline import VisualGrasp
  from p2p_agent.learning import ppo_update
  env=make_env(args.env_seed);packet=env.reset_legal(args.env_seed);faulthandler.cancel_dump_traceback_later()
+ in_control_step=False
+ if physics_logger is not None:
+  native_get_dones=env._get_dones
+  def audited_get_dones():
+   term,trunc=native_get_dones()
+   if in_control_step:physics_logger.record(env,ep,episode_steps,phase='post',native_success=bool(env.last_native[0][0]))
+   return term,trunc
+  env._get_dones=audited_get_dones
  spec=env.public_spec();cal=env.camera_parameters();write('public_spec.json',spec);write('camera_initial.json',cal);write('native_config.json',env.cfg.to_dict())
  tracker=Tracker(spec,cal);tracker.reward_variant=args.reward;bpolicy=TransportB(spec,cal);switch=Handoff(args.handoff)
  teacher=VisualGrasp(spec,cal,variant='visual_v7') if args.mode=='collect' else None
@@ -95,8 +103,9 @@ try:
    with (out/'control_journal.jsonl').open('a') as file:file.write(json.dumps(issued)+'\n')
    traj.append((ep,episode_steps,packet['qpos'][0].copy(),packet['qvel'][0].copy(),a.copy(),b.copy(),action.copy(),owner))
    tracker.observe_action(action);bpolicy.observe_action(action);previous_action=action.copy()
-   if physics_logger is not None:physics_logger.record(env,ep,episode_steps)
-   packet,success,term,trunc=env.step_legal(action[None]);episode_steps+=1;done=bool((term|trunc)[0]);native=bool(success[0])
+   if physics_logger is not None and episode_steps==0:physics_logger.record(env,ep,episode_steps,phase='initial')
+   in_control_step=True
+   packet,success,term,trunc=env.step_legal(action[None]);in_control_step=False;episode_steps+=1;done=bool((term|trunc)[0]);native=bool(success[0])
    with (out/'control_journal.jsonl').open('a') as file:file.write(json.dumps({'event':'completed','control_steps':env.control_count,'resets':env.reset_count,'physics_steps':env.physics_count,'wall_s':time.monotonic()-start})+'\n')
    if not done:tracker.update(packet);r=tracker.reward(native)
    else:r=10.*native

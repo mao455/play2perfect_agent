@@ -1,6 +1,6 @@
 # 本轮新增入口（2026-12-12）
 
-已实跑：`scripts/run-direct` 的 collect/native eval/native train；`scripts/distill_direct.py`、`scripts/distill_cartesian.py`；合法记录重计和动作反事实审计。Cartesian 在线执行、双候选交接与局部课程仍未完成验证，不能据入口存在称已通过。
+已实跑：`scripts/run-direct` 的 collect/native eval/native train；`scripts/distill_direct.py`、`scripts/distill_cartesian.py`；合法记录重计和动作反事实审计。Cartesian 在线执行、双候选交接与局部课程已实际运行，方法收益未获支持。冻结物理审计尚未执行。
 
 ```bash
 cd /home/CNS2025331827/docs/play2perfect_agent
