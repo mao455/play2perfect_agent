@@ -1,0 +1,9 @@
+{
+  "active_envs": {
+    "A": 4,
+    "B": 0
+  },
+  "rollout_transitions_per_active_env": 256,
+  "A_update_target": 1024,
+  "B_update_target": null
+}

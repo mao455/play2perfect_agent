@@ -5,6 +5,16 @@ from scipy.optimize import lsq_linear
 def features(tracker,packet):
     return np.r_[tracker.features(packet),tracker.wrist[:3,:3].ravel()].astype(np.float32)
 
+def tracking_limited_velocity(requested,actual,target):
+    """Bound accumulator windup using only measured joints and issued targets.
+
+    Healthy tracking (<0.04rad) is unchanged. A stalled joint's target cannot
+    keep running away from the encoder; the native delay/smoothing stay intact.
+    """
+    drift=np.asarray(target)-np.asarray(actual)
+    excess=np.sign(drift)*np.maximum(abs(drift)-.04,0.)
+    return np.clip(np.asarray(requested)-5.*excess,-.15,.15)
+
 class CartesianAdapter:
     scale=np.array([.08,.08,.08,.4,.4,.4])
     def __init__(self,kin,limits,synergy=False):
@@ -26,7 +36,7 @@ class CartesianAdapter:
         desired=z[:6]*self.scale;weight=np.diag([5.,5.,5.,1.,1.,1.])
         low=np.maximum(-.15,(self.limits[:7,0]+.005-q[:7])*2)
         high=np.minimum(.15,(self.limits[:7,1]-.005-q[:7])*2);low=np.minimum(low,high-1e-6)
-        dq=lsq_linear(np.r_[weight@j,.03*np.eye(7)],np.r_[weight@desired,np.zeros(7)],bounds=(low,high),tol=1e-5).x
+        dq=lsq_linear(np.r_[weight@j,.03*np.eye(7)],np.r_[weight@desired,np.zeros(7)],bounds=(low,high),tol=1e-5,method=getattr(self,"solver_method","trf")).x
         return np.r_[np.clip(dq/.15,-1,1),self.decode_hand(z)].astype(np.float32)
     def label(self,native_action,q):
         _,j=self.kin.wrist_jacobian(np.asarray(q,dtype=float))

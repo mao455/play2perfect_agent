@@ -1,0 +1,1915 @@
+{
+  "run": "runs/109_play_60hz_gpu_parallel",
+  "before": {
+    "heartbeat.json": {
+      "pid": 2475054,
+      "mode": "train",
+      "cycle": 1920,
+      "controls": 7680,
+      "physics_samples": 15360,
+      "resets": 15,
+      "optimizer_steps": {
+        "A": 15,
+        "B": 0
+      },
+      "wall_s": 123.73962344700703,
+      "roles": [
+        "A",
+        "A",
+        "A",
+        "A"
+      ],
+      "current_steps": [
+        131,
+        239,
+        335,
+        1061
+      ],
+      "near_steps": [
+        0,
+        0,
+        0,
+        341
+      ],
+      "hold_steps": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "valid_steps": [
+        0,
+        0,
+        0,
+        449
+      ],
+      "contact_steps": [
+        0,
+        0,
+        0,
+        529
+      ],
+      "max_lift_proxy_m": [
+        0.0,
+        0.0,
+        0.0,
+        0.010862098195191683
+      ],
+      "episode_count": 11,
+      "dynamics_ready": true
+    },
+    "attempt_summary.json": {
+      "active_envs": {
+        "A": 4
+      },
+      "sampled_transitions": {
+        "A": 1841
+      },
+      "transitions_used_in_ppo": {
+        "A": 1026
+      },
+      "attempts": 5,
+      "completed_attempts": 4,
+      "attempts_per_wall_minute": 2.424454096403684,
+      "stages": {
+        "near": {
+          "entered": 5,
+          "judgable": 5,
+          "passed": 5,
+          "status": "\u6709\u901a\u8fc7"
+        },
+        "closure": {
+          "entered": 5,
+          "judgable": 5,
+          "passed": 5,
+          "status": "\u6709\u901a\u8fc7"
+        },
+        "two_sides": {
+          "entered": 5,
+          "judgable": 5,
+          "passed": 1,
+          "status": "\u6709\u901a\u8fc7"
+        },
+        "opposed_load": {
+          "entered": 1,
+          "judgable": 1,
+          "passed": 0,
+          "status": "\u672a\u901a\u8fc7"
+        },
+        "loaded_wrist_up": {
+          "entered": 0,
+          "judgable": 0,
+          "passed": 0,
+          "status": "\u672a\u89e6\u8fbe"
+        },
+        "visible_lift": {
+          "entered": 0,
+          "judgable": 0,
+          "passed": 0,
+          "status": "\u672a\u89e6\u8fbe"
+        },
+        "stable_hold": {
+          "entered": 0,
+          "judgable": 0,
+          "passed": 0,
+          "status": "\u672a\u89e6\u8fbe"
+        },
+        "delivery": {
+          "entered": 0,
+          "judgable": 0,
+          "passed": 0,
+          "status": "\u672a\u89e6\u8fbe"
+        }
+      },
+      "attempts_detail": [
+        {
+          "env": 1,
+          "episode": 1,
+          "attempt": 1,
+          "role": "A",
+          "start_tick": 691,
+          "last_tick": 900,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 61,
+          "max_lift_m": 0.0,
+          "max_loaded_wrist_up_m_s": 0.07001316902148876,
+          "min_aperture_m": 0.040169457317486626,
+          "start_aperture_m": 0.13822127649148702,
+          "opening_ticks": 6,
+          "end_tick": 900,
+          "end_reason": "reopen"
+        },
+        {
+          "env": 1,
+          "episode": 1,
+          "attempt": 2,
+          "role": "A",
+          "start_tick": 901,
+          "last_tick": 1086,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 66,
+          "max_lift_m": 0.004833378556420631,
+          "max_loaded_wrist_up_m_s": 0.018102578409099266,
+          "min_aperture_m": 0.022465550208134063,
+          "start_aperture_m": 0.10159893023116531,
+          "opening_ticks": 0,
+          "end_tick": 1086,
+          "end_reason": "leave"
+        },
+        {
+          "env": 0,
+          "episode": 2,
+          "attempt": 1,
+          "role": "A",
+          "start_tick": 1291,
+          "last_tick": 1387,
+          "entered": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 14,
+          "max_lift_m": 0.005240421674362783,
+          "max_loaded_wrist_up_m_s": 0.0,
+          "min_aperture_m": 0.03717069704143996,
+          "start_aperture_m": 0.1393410467188784,
+          "opening_ticks": 6,
+          "end_tick": 1387,
+          "end_reason": "reopen"
+        },
+        {
+          "env": 0,
+          "episode": 2,
+          "attempt": 2,
+          "role": "A",
+          "start_tick": 1398,
+          "last_tick": 1602,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 175,
+          "max_lift_m": 0.0012143473568063667,
+          "max_loaded_wrist_up_m_s": 0.0,
+          "min_aperture_m": 0.02986001082581616,
+          "start_aperture_m": 0.08609708533718163,
+          "opening_ticks": 0,
+          "end_tick": 1602,
+          "end_reason": "observation_lost"
+        },
+        {
+          "env": 3,
+          "episode": 1,
+          "attempt": 1,
+          "role": "A",
+          "start_tick": 1381,
+          "last_tick": 1919,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 90,
+          "max_lift_m": 0.010862098195191683,
+          "max_loaded_wrist_up_m_s": 0.0,
+          "min_aperture_m": 0.021288038484759,
+          "start_aperture_m": 0.1312405372934196,
+          "opening_ticks": 0
+        }
+      ],
+      "attempts_detail_scope": "last 100 completed plus active; all completed in attempts.jsonl"
+    },
+    "timing_summary.json": {
+      "policy_hz": 60,
+      "physics_hz": 120,
+      "missing_simulation_policy_ticks": 0,
+      "missed_wall_deadline_formula": "sum(max(ceil(submission_interval / (1/60))-1,0))",
+      "observed_ticks": 1920,
+      "quantile_scope": "latest 3600 ticks; exact full history in timing.jsonl",
+      "quantile_window_samples": 1920,
+      "lifetime_max_s": {
+        "observation_to_submit_s": 0.6939456190448254,
+        "tick_end_to_end_s": 0.24307602102635428,
+        "submission_interval_s": 0.24309216596884653
+      },
+      "observation_to_submit_s": {
+        "p50": 0.017757453519152477,
+        "p95": 0.03842850757064298,
+        "p99": 0.05414621292962692,
+        "max": 0.6939456190448254
+      },
+      "tick_end_to_end_s": {
+        "p50": 0.04809144450700842,
+        "p95": 0.09136027996137272,
+        "p99": 0.12582121908082558,
+        "max": 0.24307602102635428
+      },
+      "submission_interval_s": {
+        "p50": 0.04624230897752568,
+        "p95": 0.10376756311161443,
+        "p99": 0.1220959916547872,
+        "max": 0.24309216596884653
+      },
+      "deadline_s": 0.016666666666666666,
+      "overdue_intervals": 1919,
+      "missed_wall_deadlines": 5410,
+      "longest_consecutive_overdue": 1919,
+      "sections_s": {
+        "between_ticks": {
+          "p50": 0.00023254100233316422,
+          "p95": 0.0007849248650018126,
+          "p99": 0.003269922380568452,
+          "max": 0.012323284987360239
+        },
+        "actor_and_snapshot": {
+          "p50": 0.0033491495123598725,
+          "p95": 0.006597103914828039,
+          "p99": 0.010294519016752018,
+          "max": 0.020063002943061292
+        },
+        "actor_A_tensors": {
+          "p50": 9.049952495843172e-05,
+          "p95": 0.00019929500122088938,
+          "p99": 0.0003663882025284691,
+          "max": 0.005235249001998454
+        },
+        "actor_A_encode": {
+          "p50": 0.0010765740007627755,
+          "p95": 0.0019908582238713276,
+          "p99": 0.0042709391133394035,
+          "max": 0.011712654028087854
+        },
+        "actor_A_context": {
+          "p50": 3.573513822630048e-06,
+          "p95": 8.5741892689839e-06,
+          "p99": 3.4129705163650214e-05,
+          "max": 0.0005242330371402204
+        },
+        "actor_A_actor_and_probability": {
+          "p50": 0.0003665380063466728,
+          "p95": 0.0007117039378499612,
+          "p99": 0.0017143064120318699,
+          "max": 0.005132950027473271
+        },
+        "actor_B_tensors": {
+          "p50": 6.954849231988192e-05,
+          "p95": 0.00013738348498009144,
+          "p99": 0.00030794617079664,
+          "max": 0.003083096002228558
+        },
+        "actor_B_encode": {
+          "p50": 0.0008249444945249707,
+          "p95": 0.0015659643511753527,
+          "p99": 0.003791432160069232,
+          "max": 0.00973743200302124
+        },
+        "actor_B_context": {
+          "p50": 1.2209638953208923e-06,
+          "p95": 1.8652295693755149e-06,
+          "p99": 2.5096442550420736e-06,
+          "max": 9.20804450288415e-06
+        },
+        "actor_B_actor_and_probability": {
+          "p50": 0.00031795300310477614,
+          "p95": 0.0005809743946883827,
+          "p99": 0.0012839341524522746,
+          "max": 0.004714732000138611
+        },
+        "command_mapping": {
+          "p50": 0.007002658006967977,
+          "p95": 0.018179089331533758,
+          "p99": 0.027710910132154796,
+          "max": 0.03873219096567482
+        },
+        "simulator_step_and_packet": {
+          "p50": 0.030149733502184972,
+          "p95": 0.07001508673129138,
+          "p99": 0.07948372969753108,
+          "max": 0.12964972195914015
+        },
+        "observe_and_logs": {
+          "p50": 0.0034087829990312457,
+          "p95": 0.00714564461086411,
+          "p99": 0.010224213906913061,
+          "max": 0.020275590009987354
+        },
+        "learning_and_storage": {
+          "p50": 0.0015888130001258105,
+          "p95": 0.004191600769991052,
+          "p99": 0.029824832361773006,
+          "max": 0.19622176903067157
+        }
+      },
+      "continuous_60_tick_proofs": {
+        "1": {
+          "env": 1,
+          "episode": 1,
+          "first_tick": 691,
+          "last_tick": 750,
+          "physics_steps": 120,
+          "decisions": 60,
+          "submitted_commands": 60,
+          "simulation_duration_s": 1.0,
+          "call_ids": [
+            "A:691:1",
+            "A:692:1",
+            "A:693:1",
+            "A:694:1",
+            "A:695:1",
+            "A:696:1",
+            "A:697:1",
+            "A:698:1",
+            "A:699:1",
+            "A:700:1",
+            "A:701:1",
+            "A:702:1",
+            "A:703:1",
+            "A:704:1",
+            "A:705:1",
+            "A:706:1",
+            "A:707:1",
+            "A:708:1",
+            "A:709:1",
+            "A:710:1",
+            "A:711:1",
+            "A:712:1",
+            "A:713:1",
+            "A:714:1",
+            "A:715:1",
+            "A:716:1",
+            "A:717:1",
+            "A:718:1",
+            "A:719:1",
+            "A:720:1",
+            "A:721:1",
+            "A:722:1",
+            "A:723:1",
+            "A:724:1",
+            "A:725:1",
+            "A:726:1",
+            "A:727:1",
+            "A:728:1",
+            "A:729:1",
+            "A:730:1",
+            "A:731:1",
+            "A:732:1",
+            "A:733:1",
+            "A:734:1",
+            "A:735:1",
+            "A:736:1",
+            "A:737:1",
+            "A:738:1",
+            "A:739:1",
+            "A:740:1",
+            "A:741:1",
+            "A:742:1",
+            "A:743:1",
+            "A:744:1",
+            "A:745:1",
+            "A:746:1",
+            "A:747:1",
+            "A:748:1",
+            "A:749:1",
+            "A:750:1"
+          ]
+        },
+        "0": {
+          "env": 0,
+          "episode": 2,
+          "first_tick": 1291,
+          "last_tick": 1350,
+          "physics_steps": 120,
+          "decisions": 60,
+          "submitted_commands": 60,
+          "simulation_duration_s": 1.0,
+          "call_ids": [
+            "A:1291:0",
+            "A:1292:0",
+            "A:1293:0",
+            "A:1294:0",
+            "A:1295:0",
+            "A:1296:0",
+            "A:1297:0",
+            "A:1298:0",
+            "A:1299:0",
+            "A:1300:0",
+            "A:1301:0",
+            "A:1302:0",
+            "A:1303:0",
+            "A:1304:0",
+            "A:1305:0",
+            "A:1306:0",
+            "A:1307:0",
+            "A:1308:0",
+            "A:1309:0",
+            "A:1310:0",
+            "A:1311:0",
+            "A:1312:0",
+            "A:1313:0",
+            "A:1314:0",
+            "A:1315:0",
+            "A:1316:0",
+            "A:1317:0",
+            "A:1318:0",
+            "A:1319:0",
+            "A:1320:0",
+            "A:1321:0",
+            "A:1322:0",
+            "A:1323:0",
+            "A:1324:0",
+            "A:1325:0",
+            "A:1326:0",
+            "A:1327:0",
+            "A:1328:0",
+            "A:1329:0",
+            "A:1330:0",
+            "A:1331:0",
+            "A:1332:0",
+            "A:1333:0",
+            "A:1334:0",
+            "A:1335:0",
+            "A:1336:0",
+            "A:1337:0",
+            "A:1338:0",
+            "A:1339:0",
+            "A:1340:0",
+            "A:1341:0",
+            "A:1342:0",
+            "A:1343:0",
+            "A:1344:0",
+            "A:1345:0",
+            "A:1346:0",
+            "A:1347:0",
+            "A:1348:0",
+            "A:1349:0",
+            "A:1350:0"
+          ]
+        },
+        "3": {
+          "env": 3,
+          "episode": 1,
+          "first_tick": 1381,
+          "last_tick": 1440,
+          "physics_steps": 120,
+          "decisions": 60,
+          "submitted_commands": 60,
+          "simulation_duration_s": 1.0,
+          "call_ids": [
+            "A:1381:3",
+            "A:1382:3",
+            "A:1383:3",
+            "A:1384:3",
+            "A:1385:3",
+            "A:1386:3",
+            "A:1387:3",
+            "A:1388:3",
+            "A:1389:3",
+            "A:1390:3",
+            "A:1391:3",
+            "A:1392:3",
+            "A:1393:3",
+            "A:1394:3",
+            "A:1395:3",
+            "A:1396:3",
+            "A:1397:3",
+            "A:1398:3",
+            "A:1399:3",
+            "A:1400:3",
+            "A:1401:3",
+            "A:1402:3",
+            "A:1403:3",
+            "A:1404:3",
+            "A:1405:3",
+            "A:1406:3",
+            "A:1407:3",
+            "A:1408:3",
+            "A:1409:3",
+            "A:1410:3",
+            "A:1411:3",
+            "A:1412:3",
+            "A:1413:3",
+            "A:1414:3",
+            "A:1415:3",
+            "A:1416:3",
+            "A:1417:3",
+            "A:1418:3",
+            "A:1419:3",
+            "A:1420:3",
+            "A:1421:3",
+            "A:1422:3",
+            "A:1423:3",
+            "A:1424:3",
+            "A:1425:3",
+            "A:1426:3",
+            "A:1427:3",
+            "A:1428:3",
+            "A:1429:3",
+            "A:1430:3",
+            "A:1431:3",
+            "A:1432:3",
+            "A:1433:3",
+            "A:1434:3",
+            "A:1435:3",
+            "A:1436:3",
+            "A:1437:3",
+            "A:1438:3",
+            "A:1439:3",
+            "A:1440:3"
+          ]
+        }
+      },
+      "real_time_deadline_met": false
+    },
+    "wall_time": 1797231196.4545467
+  },
+  "after": {
+    "heartbeat.json": {
+      "pid": 2475054,
+      "mode": "train",
+      "cycle": 2760,
+      "controls": 11040,
+      "physics_samples": 22080,
+      "resets": 21,
+      "optimizer_steps": {
+        "A": 27,
+        "B": 0
+      },
+      "wall_s": 169.02591301698703,
+      "roles": [
+        "A",
+        "A",
+        "A",
+        "A"
+      ],
+      "current_steps": [
+        971,
+        497,
+        119,
+        574
+      ],
+      "near_steps": [
+        5,
+        0,
+        0,
+        34
+      ],
+      "hold_steps": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "valid_steps": [
+        251,
+        0,
+        0,
+        34
+      ],
+      "contact_steps": [
+        167,
+        0,
+        0,
+        75
+      ],
+      "max_lift_proxy_m": [
+        0.0,
+        0.0,
+        0.0,
+        0.0089829184807656
+      ],
+      "episode_count": 17,
+      "dynamics_ready": true
+    },
+    "attempt_summary.json": {
+      "active_envs": {
+        "A": 4
+      },
+      "sampled_transitions": {
+        "A": 2572
+      },
+      "transitions_used_in_ppo": {
+        "A": 2050
+      },
+      "attempts": 7,
+      "completed_attempts": 7,
+      "attempts_per_wall_minute": 2.4848355718880337,
+      "stages": {
+        "near": {
+          "entered": 7,
+          "judgable": 7,
+          "passed": 7,
+          "status": "\u6709\u901a\u8fc7"
+        },
+        "closure": {
+          "entered": 7,
+          "judgable": 7,
+          "passed": 7,
+          "status": "\u6709\u901a\u8fc7"
+        },
+        "two_sides": {
+          "entered": 7,
+          "judgable": 7,
+          "passed": 1,
+          "status": "\u6709\u901a\u8fc7"
+        },
+        "opposed_load": {
+          "entered": 1,
+          "judgable": 1,
+          "passed": 0,
+          "status": "\u672a\u901a\u8fc7"
+        },
+        "loaded_wrist_up": {
+          "entered": 0,
+          "judgable": 0,
+          "passed": 0,
+          "status": "\u672a\u89e6\u8fbe"
+        },
+        "visible_lift": {
+          "entered": 0,
+          "judgable": 0,
+          "passed": 0,
+          "status": "\u672a\u89e6\u8fbe"
+        },
+        "stable_hold": {
+          "entered": 0,
+          "judgable": 0,
+          "passed": 0,
+          "status": "\u672a\u89e6\u8fbe"
+        },
+        "delivery": {
+          "entered": 0,
+          "judgable": 0,
+          "passed": 0,
+          "status": "\u672a\u89e6\u8fbe"
+        }
+      },
+      "attempts_detail": [
+        {
+          "env": 1,
+          "episode": 1,
+          "attempt": 1,
+          "role": "A",
+          "start_tick": 691,
+          "last_tick": 900,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 61,
+          "max_lift_m": 0.0,
+          "max_loaded_wrist_up_m_s": 0.07001316902148876,
+          "min_aperture_m": 0.040169457317486626,
+          "start_aperture_m": 0.13822127649148702,
+          "opening_ticks": 6,
+          "end_tick": 900,
+          "end_reason": "reopen"
+        },
+        {
+          "env": 1,
+          "episode": 1,
+          "attempt": 2,
+          "role": "A",
+          "start_tick": 901,
+          "last_tick": 1086,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 66,
+          "max_lift_m": 0.004833378556420631,
+          "max_loaded_wrist_up_m_s": 0.018102578409099266,
+          "min_aperture_m": 0.022465550208134063,
+          "start_aperture_m": 0.10159893023116531,
+          "opening_ticks": 0,
+          "end_tick": 1086,
+          "end_reason": "leave"
+        },
+        {
+          "env": 0,
+          "episode": 2,
+          "attempt": 1,
+          "role": "A",
+          "start_tick": 1291,
+          "last_tick": 1387,
+          "entered": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 14,
+          "max_lift_m": 0.005240421674362783,
+          "max_loaded_wrist_up_m_s": 0.0,
+          "min_aperture_m": 0.03717069704143996,
+          "start_aperture_m": 0.1393410467188784,
+          "opening_ticks": 6,
+          "end_tick": 1387,
+          "end_reason": "reopen"
+        },
+        {
+          "env": 0,
+          "episode": 2,
+          "attempt": 2,
+          "role": "A",
+          "start_tick": 1398,
+          "last_tick": 1602,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 175,
+          "max_lift_m": 0.0012143473568063667,
+          "max_loaded_wrist_up_m_s": 0.0,
+          "min_aperture_m": 0.02986001082581616,
+          "start_aperture_m": 0.08609708533718163,
+          "opening_ticks": 0,
+          "end_tick": 1602,
+          "end_reason": "observation_lost"
+        },
+        {
+          "env": 3,
+          "episode": 1,
+          "attempt": 1,
+          "role": "A",
+          "start_tick": 1381,
+          "last_tick": 2185,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 296,
+          "max_lift_m": 0.010862098195191683,
+          "max_loaded_wrist_up_m_s": 0.0,
+          "min_aperture_m": 0.021288038484759,
+          "start_aperture_m": 0.1312405372934196,
+          "opening_ticks": 0,
+          "end_tick": 2185,
+          "end_reason": "observation_lost"
+        },
+        {
+          "env": 0,
+          "episode": 4,
+          "attempt": 3,
+          "role": "A",
+          "start_tick": 2389,
+          "last_tick": 2640,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 120,
+          "max_lift_m": 0.0,
+          "max_loaded_wrist_up_m_s": 0.0,
+          "min_aperture_m": 0.025759305031326677,
+          "start_aperture_m": 0.11572581441887055,
+          "opening_ticks": 0,
+          "end_tick": 2640,
+          "end_reason": "leave"
+        },
+        {
+          "env": 3,
+          "episode": 2,
+          "attempt": 2,
+          "role": "A",
+          "start_tick": 2666,
+          "last_tick": 2716,
+          "entered": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "judgable": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing_visual_ticks": 17,
+          "max_lift_m": 0.0089829184807656,
+          "max_loaded_wrist_up_m_s": 0.0,
+          "min_aperture_m": 0.041155321048276856,
+          "start_aperture_m": 0.1407311789185356,
+          "opening_ticks": 6,
+          "end_tick": 2716,
+          "end_reason": "reopen"
+        }
+      ],
+      "attempts_detail_scope": "last 100 completed plus active; all completed in attempts.jsonl"
+    },
+    "timing_summary.json": {
+      "policy_hz": 60,
+      "physics_hz": 120,
+      "missing_simulation_policy_ticks": 0,
+      "missed_wall_deadline_formula": "sum(max(ceil(submission_interval / (1/60))-1,0))",
+      "observed_ticks": 2760,
+      "quantile_scope": "latest 3600 ticks; exact full history in timing.jsonl",
+      "quantile_window_samples": 2760,
+      "lifetime_max_s": {
+        "observation_to_submit_s": 0.6939456190448254,
+        "tick_end_to_end_s": 0.2510033859871328,
+        "submission_interval_s": 0.24309216596884653
+      },
+      "observation_to_submit_s": {
+        "p50": 0.017917662509717047,
+        "p95": 0.03938910324359311,
+        "p99": 0.05413194334483705,
+        "max": 0.6939456190448254
+      },
+      "tick_end_to_end_s": {
+        "p50": 0.047757799009559676,
+        "p95": 0.09173693828633984,
+        "p99": 0.12449454514891833,
+        "max": 0.2510033859871328
+      },
+      "submission_interval_s": {
+        "p50": 0.04624100599903613,
+        "p95": 0.10389457592391407,
+        "p99": 0.12221027497551405,
+        "max": 0.24309216596884653
+      },
+      "deadline_s": 0.016666666666666666,
+      "overdue_intervals": 2759,
+      "missed_wall_deadlines": 7701,
+      "longest_consecutive_overdue": 2759,
+      "sections_s": {
+        "between_ticks": {
+          "p50": 0.00023412847076542675,
+          "p95": 0.0008052395947743202,
+          "p99": 0.003826830409234373,
+          "max": 0.01236680499278009
+        },
+        "actor_and_snapshot": {
+          "p50": 0.003356797999003902,
+          "p95": 0.006646638968959449,
+          "p99": 0.010680689068394686,
+          "max": 0.020063002943061292
+        },
+        "actor_A_tensors": {
+          "p50": 9.094551205635071e-05,
+          "p95": 0.00020033199689351014,
+          "p99": 0.00036510020669083994,
+          "max": 0.00801249803043902
+        },
+        "actor_A_encode": {
+          "p50": 0.00108213399653323,
+          "p95": 0.0019782977964496232,
+          "p99": 0.004120179939200153,
+          "max": 0.011712654028087854
+        },
+        "actor_A_context": {
+          "p50": 3.337976522743702e-06,
+          "p95": 8.280432666651903e-06,
+          "p99": 3.2725626952014856e-05,
+          "max": 0.0005242330371402204
+        },
+        "actor_A_actor_and_probability": {
+          "p50": 0.0003672559978440404,
+          "p95": 0.0007117039378499608,
+          "p99": 0.0016307088121538928,
+          "max": 0.005132950027473271
+        },
+        "actor_B_tensors": {
+          "p50": 7.042000652290881e-05,
+          "p95": 0.00013726991601288317,
+          "p99": 0.00027465505292639125,
+          "max": 0.003083096002228558
+        },
+        "actor_B_encode": {
+          "p50": 0.0008332385041285306,
+          "p95": 0.0015539236075710495,
+          "p99": 0.003884739573695691,
+          "max": 0.00973743200302124
+        },
+        "actor_B_context": {
+          "p50": 1.2210221029818058e-06,
+          "p95": 1.8709717551246285e-06,
+          "p99": 2.5249738246202444e-06,
+          "max": 3.95460519939661e-05
+        },
+        "actor_B_actor_and_probability": {
+          "p50": 0.00031873348052613437,
+          "p95": 0.0005862047604750838,
+          "p99": 0.001365555650554595,
+          "max": 0.008971080009359866
+        },
+        "command_mapping": {
+          "p50": 0.007060269475914538,
+          "p95": 0.018544814074994063,
+          "p99": 0.028183423217269587,
+          "max": 0.038830125995445997
+        },
+        "simulator_step_and_packet": {
+          "p50": 0.02986119349952787,
+          "p95": 0.069442836070084,
+          "p99": 0.07944527850835582,
+          "max": 0.12964972195914015
+        },
+        "observe_and_logs": {
+          "p50": 0.003376380482222885,
+          "p95": 0.007143077044747769,
+          "p99": 0.01048843654280059,
+          "max": 0.020275590009987354
+        },
+        "learning_and_storage": {
+          "p50": 0.001633275969652459,
+          "p95": 0.004325287885149001,
+          "p99": 0.04170013032678631,
+          "max": 0.19622176903067157
+        }
+      },
+      "continuous_60_tick_proofs": {
+        "1": {
+          "env": 1,
+          "episode": 1,
+          "first_tick": 691,
+          "last_tick": 750,
+          "physics_steps": 120,
+          "decisions": 60,
+          "submitted_commands": 60,
+          "simulation_duration_s": 1.0,
+          "call_ids": [
+            "A:691:1",
+            "A:692:1",
+            "A:693:1",
+            "A:694:1",
+            "A:695:1",
+            "A:696:1",
+            "A:697:1",
+            "A:698:1",
+            "A:699:1",
+            "A:700:1",
+            "A:701:1",
+            "A:702:1",
+            "A:703:1",
+            "A:704:1",
+            "A:705:1",
+            "A:706:1",
+            "A:707:1",
+            "A:708:1",
+            "A:709:1",
+            "A:710:1",
+            "A:711:1",
+            "A:712:1",
+            "A:713:1",
+            "A:714:1",
+            "A:715:1",
+            "A:716:1",
+            "A:717:1",
+            "A:718:1",
+            "A:719:1",
+            "A:720:1",
+            "A:721:1",
+            "A:722:1",
+            "A:723:1",
+            "A:724:1",
+            "A:725:1",
+            "A:726:1",
+            "A:727:1",
+            "A:728:1",
+            "A:729:1",
+            "A:730:1",
+            "A:731:1",
+            "A:732:1",
+            "A:733:1",
+            "A:734:1",
+            "A:735:1",
+            "A:736:1",
+            "A:737:1",
+            "A:738:1",
+            "A:739:1",
+            "A:740:1",
+            "A:741:1",
+            "A:742:1",
+            "A:743:1",
+            "A:744:1",
+            "A:745:1",
+            "A:746:1",
+            "A:747:1",
+            "A:748:1",
+            "A:749:1",
+            "A:750:1"
+          ]
+        },
+        "0": {
+          "env": 0,
+          "episode": 2,
+          "first_tick": 1291,
+          "last_tick": 1350,
+          "physics_steps": 120,
+          "decisions": 60,
+          "submitted_commands": 60,
+          "simulation_duration_s": 1.0,
+          "call_ids": [
+            "A:1291:0",
+            "A:1292:0",
+            "A:1293:0",
+            "A:1294:0",
+            "A:1295:0",
+            "A:1296:0",
+            "A:1297:0",
+            "A:1298:0",
+            "A:1299:0",
+            "A:1300:0",
+            "A:1301:0",
+            "A:1302:0",
+            "A:1303:0",
+            "A:1304:0",
+            "A:1305:0",
+            "A:1306:0",
+            "A:1307:0",
+            "A:1308:0",
+            "A:1309:0",
+            "A:1310:0",
+            "A:1311:0",
+            "A:1312:0",
+            "A:1313:0",
+            "A:1314:0",
+            "A:1315:0",
+            "A:1316:0",
+            "A:1317:0",
+            "A:1318:0",
+            "A:1319:0",
+            "A:1320:0",
+            "A:1321:0",
+            "A:1322:0",
+            "A:1323:0",
+            "A:1324:0",
+            "A:1325:0",
+            "A:1326:0",
+            "A:1327:0",
+            "A:1328:0",
+            "A:1329:0",
+            "A:1330:0",
+            "A:1331:0",
+            "A:1332:0",
+            "A:1333:0",
+            "A:1334:0",
+            "A:1335:0",
+            "A:1336:0",
+            "A:1337:0",
+            "A:1338:0",
+            "A:1339:0",
+            "A:1340:0",
+            "A:1341:0",
+            "A:1342:0",
+            "A:1343:0",
+            "A:1344:0",
+            "A:1345:0",
+            "A:1346:0",
+            "A:1347:0",
+            "A:1348:0",
+            "A:1349:0",
+            "A:1350:0"
+          ]
+        },
+        "3": {
+          "env": 3,
+          "episode": 1,
+          "first_tick": 1381,
+          "last_tick": 1440,
+          "physics_steps": 120,
+          "decisions": 60,
+          "submitted_commands": 60,
+          "simulation_duration_s": 1.0,
+          "call_ids": [
+            "A:1381:3",
+            "A:1382:3",
+            "A:1383:3",
+            "A:1384:3",
+            "A:1385:3",
+            "A:1386:3",
+            "A:1387:3",
+            "A:1388:3",
+            "A:1389:3",
+            "A:1390:3",
+            "A:1391:3",
+            "A:1392:3",
+            "A:1393:3",
+            "A:1394:3",
+            "A:1395:3",
+            "A:1396:3",
+            "A:1397:3",
+            "A:1398:3",
+            "A:1399:3",
+            "A:1400:3",
+            "A:1401:3",
+            "A:1402:3",
+            "A:1403:3",
+            "A:1404:3",
+            "A:1405:3",
+            "A:1406:3",
+            "A:1407:3",
+            "A:1408:3",
+            "A:1409:3",
+            "A:1410:3",
+            "A:1411:3",
+            "A:1412:3",
+            "A:1413:3",
+            "A:1414:3",
+            "A:1415:3",
+            "A:1416:3",
+            "A:1417:3",
+            "A:1418:3",
+            "A:1419:3",
+            "A:1420:3",
+            "A:1421:3",
+            "A:1422:3",
+            "A:1423:3",
+            "A:1424:3",
+            "A:1425:3",
+            "A:1426:3",
+            "A:1427:3",
+            "A:1428:3",
+            "A:1429:3",
+            "A:1430:3",
+            "A:1431:3",
+            "A:1432:3",
+            "A:1433:3",
+            "A:1434:3",
+            "A:1435:3",
+            "A:1436:3",
+            "A:1437:3",
+            "A:1438:3",
+            "A:1439:3",
+            "A:1440:3"
+          ]
+        }
+      },
+      "real_time_deadline_met": false
+    },
+    "wall_time": 1797231242.4705114
+  },
+  "samples": [
+    {
+      "wall_time": 1797231196.475868,
+      "gpu_percent": 68.0,
+      "memory_mib": 10295.0,
+      "power_w": 153.85
+    },
+    {
+      "wall_time": 1797231197.4980605,
+      "gpu_percent": 65.0,
+      "memory_mib": 10295.0,
+      "power_w": 146.92
+    },
+    {
+      "wall_time": 1797231198.5185878,
+      "gpu_percent": 36.0,
+      "memory_mib": 10295.0,
+      "power_w": 133.35
+    },
+    {
+      "wall_time": 1797231199.5412385,
+      "gpu_percent": 67.0,
+      "memory_mib": 10295.0,
+      "power_w": 102.82
+    },
+    {
+      "wall_time": 1797231200.5629244,
+      "gpu_percent": 72.0,
+      "memory_mib": 10295.0,
+      "power_w": 139.2
+    },
+    {
+      "wall_time": 1797231201.5981357,
+      "gpu_percent": 63.0,
+      "memory_mib": 10295.0,
+      "power_w": 137.26
+    },
+    {
+      "wall_time": 1797231202.6192098,
+      "gpu_percent": 56.0,
+      "memory_mib": 10295.0,
+      "power_w": 129.41
+    },
+    {
+      "wall_time": 1797231203.6412482,
+      "gpu_percent": 29.0,
+      "memory_mib": 10295.0,
+      "power_w": 86.77
+    },
+    {
+      "wall_time": 1797231204.6650202,
+      "gpu_percent": 40.0,
+      "memory_mib": 10295.0,
+      "power_w": 84.89
+    },
+    {
+      "wall_time": 1797231205.6852326,
+      "gpu_percent": 38.0,
+      "memory_mib": 10295.0,
+      "power_w": 80.49
+    },
+    {
+      "wall_time": 1797231206.709769,
+      "gpu_percent": 38.0,
+      "memory_mib": 10295.0,
+      "power_w": 74.45
+    },
+    {
+      "wall_time": 1797231207.7302992,
+      "gpu_percent": 64.0,
+      "memory_mib": 10295.0,
+      "power_w": 126.58
+    },
+    {
+      "wall_time": 1797231208.7505631,
+      "gpu_percent": 83.0,
+      "memory_mib": 10295.0,
+      "power_w": 155.74
+    },
+    {
+      "wall_time": 1797231209.7741406,
+      "gpu_percent": 71.0,
+      "memory_mib": 10309.0,
+      "power_w": 153.37
+    },
+    {
+      "wall_time": 1797231210.797391,
+      "gpu_percent": 85.0,
+      "memory_mib": 10295.0,
+      "power_w": 153.15
+    },
+    {
+      "wall_time": 1797231211.8188407,
+      "gpu_percent": 66.0,
+      "memory_mib": 10295.0,
+      "power_w": 150.79
+    },
+    {
+      "wall_time": 1797231212.8424768,
+      "gpu_percent": 70.0,
+      "memory_mib": 10295.0,
+      "power_w": 149.93
+    },
+    {
+      "wall_time": 1797231213.8665173,
+      "gpu_percent": 77.0,
+      "memory_mib": 10295.0,
+      "power_w": 147.2
+    },
+    {
+      "wall_time": 1797231214.8918955,
+      "gpu_percent": 81.0,
+      "memory_mib": 10295.0,
+      "power_w": 153.22
+    },
+    {
+      "wall_time": 1797231215.9131367,
+      "gpu_percent": 71.0,
+      "memory_mib": 10295.0,
+      "power_w": 145.64
+    },
+    {
+      "wall_time": 1797231216.9360034,
+      "gpu_percent": 47.0,
+      "memory_mib": 10295.0,
+      "power_w": 149.85
+    },
+    {
+      "wall_time": 1797231217.9583948,
+      "gpu_percent": 83.0,
+      "memory_mib": 10309.0,
+      "power_w": 151.12
+    },
+    {
+      "wall_time": 1797231218.9792485,
+      "gpu_percent": 65.0,
+      "memory_mib": 10295.0,
+      "power_w": 153.69
+    },
+    {
+      "wall_time": 1797231220.0034528,
+      "gpu_percent": 70.0,
+      "memory_mib": 10295.0,
+      "power_w": 150.23
+    },
+    {
+      "wall_time": 1797231221.0246017,
+      "gpu_percent": 64.0,
+      "memory_mib": 10309.0,
+      "power_w": 148.76
+    },
+    {
+      "wall_time": 1797231222.0447164,
+      "gpu_percent": 64.0,
+      "memory_mib": 10295.0,
+      "power_w": 148.67
+    },
+    {
+      "wall_time": 1797231223.067286,
+      "gpu_percent": 88.0,
+      "memory_mib": 10295.0,
+      "power_w": 146.97
+    },
+    {
+      "wall_time": 1797231224.089003,
+      "gpu_percent": 73.0,
+      "memory_mib": 10295.0,
+      "power_w": 150.26
+    },
+    {
+      "wall_time": 1797231225.1114037,
+      "gpu_percent": 59.0,
+      "memory_mib": 10295.0,
+      "power_w": 148.96
+    },
+    {
+      "wall_time": 1797231226.1326685,
+      "gpu_percent": 62.0,
+      "memory_mib": 10295.0,
+      "power_w": 147.19
+    },
+    {
+      "wall_time": 1797231227.1541715,
+      "gpu_percent": 80.0,
+      "memory_mib": 10295.0,
+      "power_w": 149.81
+    },
+    {
+      "wall_time": 1797231228.1759024,
+      "gpu_percent": 54.0,
+      "memory_mib": 10295.0,
+      "power_w": 150.47
+    },
+    {
+      "wall_time": 1797231229.196963,
+      "gpu_percent": 54.0,
+      "memory_mib": 10295.0,
+      "power_w": 147.86
+    },
+    {
+      "wall_time": 1797231230.2184176,
+      "gpu_percent": 76.0,
+      "memory_mib": 10309.0,
+      "power_w": 146.69
+    },
+    {
+      "wall_time": 1797231231.238992,
+      "gpu_percent": 56.0,
+      "memory_mib": 10295.0,
+      "power_w": 152.1
+    },
+    {
+      "wall_time": 1797231232.2623973,
+      "gpu_percent": 58.0,
+      "memory_mib": 10295.0,
+      "power_w": 150.96
+    },
+    {
+      "wall_time": 1797231233.2854657,
+      "gpu_percent": 87.0,
+      "memory_mib": 10295.0,
+      "power_w": 153.75
+    },
+    {
+      "wall_time": 1797231234.3070562,
+      "gpu_percent": 71.0,
+      "memory_mib": 10295.0,
+      "power_w": 148.09
+    },
+    {
+      "wall_time": 1797231235.3289194,
+      "gpu_percent": 88.0,
+      "memory_mib": 10295.0,
+      "power_w": 154.91
+    },
+    {
+      "wall_time": 1797231236.3517375,
+      "gpu_percent": 62.0,
+      "memory_mib": 10308.0,
+      "power_w": 141.56
+    },
+    {
+      "wall_time": 1797231237.3827314,
+      "gpu_percent": 79.0,
+      "memory_mib": 10295.0,
+      "power_w": 150.69
+    },
+    {
+      "wall_time": 1797231238.4035814,
+      "gpu_percent": 64.0,
+      "memory_mib": 10295.0,
+      "power_w": 154.98
+    },
+    {
+      "wall_time": 1797231239.42717,
+      "gpu_percent": 71.0,
+      "memory_mib": 10295.0,
+      "power_w": 154.81
+    },
+    {
+      "wall_time": 1797231240.4493217,
+      "gpu_percent": 70.0,
+      "memory_mib": 10309.0,
+      "power_w": 145.69
+    },
+    {
+      "wall_time": 1797231241.469966,
+      "gpu_percent": 58.0,
+      "memory_mib": 10295.0,
+      "power_w": 152.33
+    }
+  ],
+  "means": {
+    "gpu_percent": 65.4,
+    "memory_mib": 10296.844444444445,
+    "power_w": 141.23177777777778
+  },
+  "window_wall_s": 46.01596474647522,
+  "aggregate_controls_per_second": 74.19464106918848,
+  "sampled_A_per_minute": 953.1474617917173,
+  "PPO_used_A_per_minute": 1335.1887836863455,
+  "attempts_per_minute": 2.6077905931373935,
+  "updates": [
+    {
+      "learner_device": "cuda:0",
+      "minibatch_size": 256,
+      "intent_draws": 16,
+      "intent_active_transitions": 454,
+      "intent_logprob_accounting": "joint intent/action probability at real draw; conditional action probability otherwise",
+      "optimizer_steps": 15,
+      "mean_loss": -0.08521862585672677,
+      "reward_sum": 5.871755386465367,
+      "reward_terms": {
+        "fingertip_progress": 7.671126599492151,
+        "early_lift": 0.0,
+        "first_lift": 0.0,
+        "hold": 0.0,
+        "goal_progress": 0.0,
+        "goal_bonus": 0.0,
+        "drop": 0.0,
+        "short_goal_progress": -0.04106557548851416,
+        "short_grip_alignment": 0.5683480586714216,
+        "loaded_relative_motion": 0.0,
+        "joint_velocity": -0.11104299560239216,
+        "excess_force": -2.2156107006072983
+      },
+      "short_condition_input_gradient_norm": 3.0969386100769043,
+      "condition_replay_exact": true,
+      "raw_advantage_std": 0.42426347732543945,
+      "tactile_encoder_grad_norm": 1.1294658184051514,
+      "actor_force_input_gradient_norm": 0.014137661084532738,
+      "sensitivity_sample_force_energy": 66674.875,
+      "nonzero_force_samples_in_buffer": 18887,
+      "valid_physics_samples_in_buffer": 24624,
+      "samples": 1026,
+      "behavior_versions": [
+        0
+      ],
+      "learner_wall_s": 0.5020556499948725,
+      "cycle": 1470,
+      "role": "A",
+      "controls": 5880,
+      "wall_s": 98.11651120398892,
+      "published_version": 1
+    },
+    {
+      "learner_device": "cuda:0",
+      "minibatch_size": 256,
+      "intent_draws": 14,
+      "intent_active_transitions": 452,
+      "intent_logprob_accounting": "joint intent/action probability at real draw; conditional action probability otherwise",
+      "optimizer_steps": 12,
+      "mean_loss": 0.01161024563361654,
+      "reward_sum": -0.2086095738368461,
+      "reward_terms": {
+        "fingertip_progress": 0.6523825139544954,
+        "early_lift": 0.0,
+        "first_lift": 0.0,
+        "hold": 0.0,
+        "goal_progress": 0.0,
+        "goal_bonus": 0.0,
+        "drop": 0.0,
+        "short_goal_progress": 0.0,
+        "short_grip_alignment": 1.0614876714381292,
+        "loaded_relative_motion": 0.0,
+        "joint_velocity": -0.07081273223285853,
+        "excess_force": -1.8516670269966133
+      },
+      "short_condition_input_gradient_norm": 3.2846786975860596,
+      "condition_replay_exact": true,
+      "raw_advantage_std": 0.2027054727077484,
+      "tactile_encoder_grad_norm": 0.29306137561798096,
+      "actor_force_input_gradient_norm": 0.007807253859937191,
+      "sensitivity_sample_force_energy": 25469.1875,
+      "nonzero_force_samples_in_buffer": 19225,
+      "valid_physics_samples_in_buffer": 24576,
+      "samples": 1024,
+      "behavior_versions": [
+        0,
+        1
+      ],
+      "learner_wall_s": 0.24822656001197174,
+      "cycle": 2134,
+      "role": "A",
+      "controls": 8536,
+      "wall_s": 133.9198385369964,
+      "published_version": 2
+    }
+  ],
+  "timebase": {
+    "sim_device": "cuda:0",
+    "learner_device": "cuda:0",
+    "actor_device": "cpu",
+    "num_envs": 4,
+    "physics_hz": 120,
+    "control_hz": 60,
+    "decision_hz": 60,
+    "training_hz": 60,
+    "dt_s": 0.016666666666666666,
+    "physics_per_control": 2,
+    "tactile_history_samples": 24,
+    "gamma": 0.9983263461476896,
+    "gamma_lambda": 0.989828148422558,
+    "discount_reference_s": 0.1,
+    "native_smoothing": "ActionCfg(arm_moving_average=0.1, hand_moving_average=0.1, dof_speed_scale=1.5)",
+    "native_delay_s": [
+      0,
+      0.016666666666666666,
+      0.03333333333333333
+    ]
+  },
+  "initial_checkpoint_reload": {
+    "sha256": "80c7f5c966ec6e1a4049cff9088468aa859f3dfedc876aabe76984fab68c1159",
+    "reload_actor_max_abs_error": {
+      "A": 0.0,
+      "B": 0.0
+    }
+  },
+  "source_matches_worktree": {
+    "src/p2p_agent/runtime.py": true,
+    "src/p2p_agent/play_monitor.py": true,
+    "src/p2p_agent/dexterity_learning.py": true,
+    "src/p2p_agent/tactile.py": true,
+    "src/p2p_agent/complete.py": true,
+    "src/p2p_agent/silhouette_pose.py": true,
+    "src/p2p_agent/play_learning.py": true,
+    "src/p2p_agent/baseline.py": true,
+    "src/p2p_agent/play_runtime.py": true,
+    "src/p2p_agent/play_skill.py": true,
+    "src/p2p_agent/aperture.py": true,
+    "src/p2p_agent/kinematics.py": true,
+    "src/p2p_agent/cartesian.py": true,
+    "src/p2p_agent/tactile_fk.py": true,
+    "src/p2p_agent/object_geometry.py": true,
+    "src/p2p_agent/vision.py": true,
+    "src/p2p_agent/__init__.py": true,
+    "src/p2p_agent/play_intent.py": true,
+    "src/p2p_agent/receiver_top.py": true,
+    "src/p2p_agent/learning.py": true,
+    "src/p2p_agent/play_handoff.py": true,
+    "src/p2p_agent/direct.py": true,
+    "src/p2p_agent/play_vision.py": true,
+    "src/p2p_agent/play_recording.py": true,
+    "src/p2p_agent/camera_rigs.py": true,
+    "src/p2p_agent/frozen_audit.py": true
+  }
+}

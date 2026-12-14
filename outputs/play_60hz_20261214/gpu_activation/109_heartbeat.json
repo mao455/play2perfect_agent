@@ -1,0 +1,57 @@
+{
+  "pid": 2475054,
+  "mode": "train",
+  "cycle": 3600,
+  "controls": 14400,
+  "physics_samples": 28800,
+  "resets": 27,
+  "optimizer_steps": {
+    "A": 39,
+    "B": 0
+  },
+  "wall_s": 218.27714589901734,
+  "roles": [
+    "A",
+    "A",
+    "A",
+    "A"
+  ],
+  "current_steps": [
+    436,
+    377,
+    215,
+    587
+  ],
+  "near_steps": [
+    0,
+    0,
+    0,
+    64
+  ],
+  "hold_steps": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "valid_steps": [
+    0,
+    0,
+    0,
+    64
+  ],
+  "contact_steps": [
+    0,
+    0,
+    0,
+    106
+  ],
+  "max_lift_proxy_m": [
+    0.0,
+    0.0,
+    0.0,
+    0.01650905303989192
+  ],
+  "episode_count": 23,
+  "dynamics_ready": true
+}

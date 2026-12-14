@@ -30,5 +30,13 @@ class FingerTactileEncoder(nn.Module):
         features=torch.cat([signed_log(force),signed_log(local),pos,rot[...,:,:2].transpose(-1,-2).flatten(-2),velocity,signed_log(delta),torch.log1p(norm.clamp_max(100)),contact.float(),onset.float(),release.float(),dt[:,:,None,None].expand(b,t,5,1),pair[:,:,:,None].float(),identity],-1)
         features=self.spatial(torch.where(valid[:,:,:,None],features,0.))
         hidden=force.new_zeros(b*5,32)
-        for i in range(t):hidden=torch.where(valid[:,i].reshape(-1,1),self.per_finger(features[:,i].reshape(-1,32),hidden),hidden)
+        if bool(valid.all()):
+            # Same GRUCell parameters and equations; fused sequence kernel avoids
+            # 24 Python dispatches. Missing-sample masks retain the exact old path.
+            sequence=features.permute(1,0,2,3).reshape(t,b*5,32).contiguous()
+            weights=[self.per_finger.weight_ih,self.per_finger.weight_hh,self.per_finger.bias_ih,self.per_finger.bias_hh]
+            _,last=torch._VF.gru(sequence,hidden[None],weights,True,1,0.,self.training,False,False)
+            hidden=last[0]
+        else:
+            for i in range(t):hidden=torch.where(valid[:,i].reshape(-1,1),self.per_finger(features[:,i].reshape(-1,32),hidden),hidden)
         result=self.fusion(hidden.reshape(b,160));return torch.where(valid.any((1,2))[:,None],result,0.)

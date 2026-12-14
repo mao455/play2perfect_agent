@@ -1,25 +1,29 @@
-# 当前 Play 入口、配置与恢复
+# 当前运行与恢复
 
-私有项目路径：`/home/CNS2025331827/docs/play2perfect_agent`。当前实际入口为 `scripts/run-play`；兼容入口 `scripts/run` 与 `train/run` 均转向它。运行器在 `scripts/play_experiment.py`，合法观测与场景适配在 `src/p2p_agent/play_runtime.py`、`play_vision.py`、`play_skill.py`，双策略训练在 `play_learning.py`，可观测动力学和周期交接在 `play_handoff.py`。五指编码与同步 FK 采集在 `tactile.py`、`tactile_fk.py`。
+唯一请求：REQUEST.60hz.20261213.zh-CN.txt。先读STATUS并核实实际PID、heartbeat、receipt。共享Python只读使用，禁止改包、其他项目或真机；runs/simulator.lock只串行化本项目模拟器，禁止旁路重复排队。
 
-运行使用只读共享环境 `../bc+rl_RSS/.venv_isaacsim/bin/python`（Python 3.11、IsaacSim 5.1、PyTorch 2.7）。没有安装包或修改该环境。`runs/simulator.lock` 串行化项目内模拟器任务。旧 `run-direct`、`run-learning`、`run-dexterity` 仅在明确历史回放参数下开放；旧队列、自动恢复终测及 `eval/run` 停止自动工作，不会默认安排对照或插入任务。
+当前109：runs/109_play_60hz_gpu_parallel，PID2475054、launcher2475053，4个A环境、CUDA物理及异步CUDA PPO，无cycle上限。108已合作保存退出，receipt.error=false；109从108/latest.pt恢复兼容模型与优化器，已产生自己的latest.pt。代码检查46 passed，真实CUDA更新已发生，60Hz模拟时基通过；墙钟实时性未达标，详见STATUS。
 
-已实跑的恢复示例：
+实际入口scripts/run-play（scripts/run、train/run转向它），默认训练4环境/执行1环境、独立缓存、--sim-device cuda:0与--learner-device cuda:0。设备不可用时报错，不静默回CPU。PPO每实际分配环境256条转移，minibatch256、3个epoch；停止剩余样本走相同学习器。CPU actor及合法FK保留逐拍低延迟路径。
+
+必要修复部署先核对109的PID/cmdline，再写109/STOP请求拍边界保存退出；等待receipt.error=false、PID退出、latest.pt存在，随后才用全新目录恢复。不得把停止/检查通过视为学成。
 
 ```bash
 cd /home/CNS2025331827/docs/play2perfect_agent
-scripts/run-play --out runs/NEW --mode train --checkpoint runs/085_play_random_goal_continuation/latest.pt
-scripts/run-play --out runs/NEW_EXEC --mode execute --checkpoint runs/085_play_random_goal_continuation/latest.pt
-PYTHONPATH=src ../bc+rl_RSS/.venv_isaacsim/bin/python scripts/audit_play_run.py runs/NEW
-PYTHONPATH=src ../bc+rl_RSS/.venv_isaacsim/bin/python -m pytest tests -q
+# 仅在109已退出、latest.pt存在且NEW目录不存在时
+scripts/run-play --out runs/NEW --mode train --num-envs 4 --sim-device cuda:0 --learner-device cuda:0 --isolated-cache --checkpoint runs/109_play_60hz_gpu_parallel/latest.pt
 ```
 
-`NEW` 必须是全新的目录。训练默认 6 环境；执行默认 1 环境。也可显式提供 `--num-envs N`。480 控制步开放手/合法 A 局部起点前缀、1800 控制步技能回合时限和 24 个物理样本触觉窗口来自运行器配置。初始目标从第一个 RL 决策起随机采样。`--cycles N` 只设监控分段；默认 `--cycles 0` 持续运行，创建对应 run 目录下的 `STOP` 文件后，程序在规划周期边界刷新 buffer、保存检查点并退出。
+所有新run冻结源码/配置/请求与哈希，根文件修改不会自动进入运行中作业。120Hz物理/60Hz控制、双actor与训练采样、24触觉历史、两次物理新增样本均启动断言并逐拍核查。timebase.json包含实际设备；updates.jsonl包含learner_device、实际样本数、条件重放与触觉梯度；timing_summary按最近3600拍给墙钟分位与累计超期，完整历史在timing.jsonl。
 
-恢复会加载 A/B 各自 actor、critic、触觉编码器、优化器、训练随机状态及兼容的预测器；新模拟环境重新 reset，因果传感和真实动作历史从新 episode 开始。输入/动作映射改变时会保留 actor 并重建可观测动力学模型。执行前会检查预测校准新鲜度，缺少近期有效视觉误差时重新采集，不信任旧 ready 标记。
+085仅复用兼容部分，不回放10Hz样本。后续136特征、intent_dim=4模型兼容时恢复Adam；视觉/动力学语义变化时按元数据重建，所有恢复都重新采样。gamma=.99、lambda=.95以0.1秒为基准，仅GAE按duration/.1换算一次。绝对指位不除六，原生平滑/延迟不重复换算。
 
-最新训练检查点为 `runs/085_play_random_goal_continuation/latest.pt`，最终真实策略运行是 `runs/086_play_random_goal_execution/`。086 有 100 个双策略五步规划周期、1000 个候选步，实际交接 0；详见 `STATUS.md` 和 `outputs/play_tactile_review_20261212/acceptance_report.zh-CN.txt`。恢复时先核对具体 PID、heartbeat 和锁占用；不要把其他项目任务当成本项目进程操作。正常 receipt 包含启动与存储墙钟；083 另保留外部恢复收据。启动内部、传感器接入前的物理样本未计量；不能仅按日志静默推断卡死。
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ../bc+rl_RSS/.venv_isaacsim/bin/python -m pytest tests -q
+PYTHONPATH=src ../bc+rl_RSS/.venv_isaacsim/bin/python scripts/audit_play_60hz.py runs/FINISHED --out outputs/play_60hz_20261214/FINISHED
+PYTHONPATH=src ../bc+rl_RSS/.venv_isaacsim/bin/python scripts/diagnose_play_load.py runs/ACTIVE --out outputs/play_60hz_20261214/ACTIVE --loaded-up
+```
 
-`configs/play_skill.json` 中 `implementation_metadata_not_overrides` 仅供阅读；实际常数由当前源码实现。运行会复制配置、非历史文档和源码快照并写入哈希、有效 IsaacSim 配置、传感审计、逐控制步回报、输入快照、episode 记录和 checkpoint。汇总用 `PYTHONPATH=src ../bc+rl_RSS/.venv_isaacsim/bin/python scripts/summarize_play.py --out outputs/play_tactile_review_20261212`。不得将固定步数、监控周期或汇总文件存在性作为学成条件。
+first_lift保存的是候选，必须结合RGB、真实指令/FK/载荷及实际回报判断；未知和未触达不能记失败。历史106→107→108→109的权重、轨迹和报告原样保留，不回流终测。当前实际GPU占用提高，但有效尝试/分钟与墙钟截止仍是待解决问题。
 
-源码/恢复检查通过后，运行旧契约检查仅为常规开发验证；本阶段不因该检查启动比较、消融、独立种子或原生插入测试。
+2026-12-14用户已明确授权私有GitHub上传，origin指向mao455/play2perfect_agent；仅提交相关代码、配置、文档和精选小型回执。提交前核查isPrivate=true及暂存文件，禁止git add .吞入大体积outputs，禁止公开发布。

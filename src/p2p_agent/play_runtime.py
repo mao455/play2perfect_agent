@@ -5,6 +5,7 @@ reset distribution and actuator pipeline are reused; skill goals/rewards/dones
 are computed outside the simulator exclusively from the public sensor packet.
 """
 from pathlib import Path
+import time
 import numpy as np
 import torch
 import yaml
@@ -14,7 +15,7 @@ import isaaclab.sim as sim_utils
 from isaacsimenvs.tasks.play import PlayEnv, PlayEnvCfg
 from isaacsimenvs.tasks.play.utils.scene_utils import setup_student_camera, hide_goal_viz_for_student_camera, JOINT_NAMES_CANONICAL
 from isaacsimenvs.tasks.play.utils.action_utils import apply_action_pipeline
-from .camera_rigs import rig_contract
+from .camera_rigs import play_workspace_rig
 from .tactile_fk import EncoderKinematics, rotate_force_to_link, FINGERS
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -22,7 +23,7 @@ DISTAL_BODIES=FINGERS
 
 class RGBTactilePlay(PlayEnv):
     def __init__(self,cfg):
-        self.rig=rig_contract('wrist_bracket_close')
+        self.rig=play_workspace_rig()
         self.control_count=0;self.physics_count=0;self.reset_count=0;self.sample_tick=0
         self._samples=[];self._sampling=False
         super().__init__(cfg)
@@ -97,8 +98,9 @@ class RGBTactilePlay(PlayEnv):
             self.scene.sensors['play_force_'+name]=sensor;self.contacts.append(sensor);self.contact_paths.append(expr)
 
     def _sample_kinematics_and_force(self):
-        q=self.robot.data.joint_pos.clone();pos,rot=self._fk(q)
-        force=torch.cat([s.data.net_forces_w.clone() for s in self.contacts],1)
+        # Snapshot the same physical sample before advancing; small URDF FK stays on CPU.
+        q=self.robot.data.joint_pos.detach().cpu().clone();pos,rot=self._fk(q)
+        force=torch.cat([s.data.net_forces_w for s in self.contacts],1).detach().cpu().clone()
         valid=torch.isfinite(force).all(-1)&torch.isfinite(pos).all(-1)&torch.isfinite(rot).all(-1).all(-1)
         force=torch.nan_to_num(force);local=rotate_force_to_link(force,rot)
         self._samples.append({'force_w_N':force.cpu().numpy(),'force_local_N':local.cpu().numpy(),
@@ -110,7 +112,7 @@ class RGBTactilePlay(PlayEnv):
     def _contact_window(self):
         """Chronological two physics samples, FK and force sampled together."""
         if len(self._samples)<2:
-            q=self.robot.data.joint_pos;pos,rot=self._fk(q)
+            q=self.robot.data.joint_pos.detach().cpu();pos,rot=self._fk(q)
             return dict(force_w_N=np.zeros((self.num_envs,2,5,3),np.float32),force_local_N=np.zeros((self.num_envs,2,5,3),np.float32),
                 position_base_m=np.repeat(pos.cpu().numpy()[:,None],2,1),rotation_base=np.repeat(rot.cpu().numpy()[:,None],2,1),
                 time_s=np.full((self.num_envs,2),self.sample_tick*self.physics_dt),valid=np.zeros((self.num_envs,2,5),bool))
@@ -121,7 +123,13 @@ class RGBTactilePlay(PlayEnv):
 
     def _pre_physics_step(self,actions):
         # No truth-conditioned impulse/curriculum/reward path. Native delay/PD intact.
+        self._submit_wall_s=time.monotonic()
         apply_action_pipeline(self,actions)
+        self._last_applied_commands=self._applied_lab[:,self._perm_lab_to_canon].cpu().numpy().copy()
+        self._last_joint_targets=self._cur_targets[:,self._perm_lab_to_canon].cpu().numpy().copy()
+    def _record_action_trace(self,actions,delay_idx,episode_start):
+        # Actual robot command only; RNG/delay index is never exposed as an input.
+        self._applied_lab=actions
     def _get_dones(self):
         z=torch.zeros(self.num_envs,device=self.device,dtype=torch.bool);return z,z.clone()
     def _get_rewards(self):return torch.zeros(self.num_envs,device=self.device)
@@ -140,7 +148,7 @@ class RGBTactilePlay(PlayEnv):
         if ids is None:super().reset(seed=seed)
         else:
             self._reset_idx(torch.as_tensor(ids,device=self.device,dtype=torch.long));self.scene.write_data_to_sim();self.sim.forward()
-        self.configure_views();self.sim.render()
+        self.configure_views();self.sim.render();self._camera_cache=None
         return self.packet()
     def step_legal(self,action):
         a=np.asarray(action,dtype=np.float32)
@@ -150,13 +158,20 @@ class RGBTactilePlay(PlayEnv):
         if len(self._samples)!=2:raise RuntimeError('Expected exactly two physics samples per control')
         return self.packet()
     def packet(self):
-        images=[];frames=[]
-        for c in self.cameras:
-            c.update(0.,force_recompute=True)
-            images.append(c.data.output['rgb'][...,:3].cpu().numpy().copy());frames.append(c.frame.cpu().numpy().copy())
-        return dict(rgb=np.stack(images,1),qpos=self.robot.data.joint_pos[:,self._perm_lab_to_canon].cpu().numpy().copy(),
-            qvel=self.robot.data.joint_vel[:,self._perm_lab_to_canon].cpu().numpy().copy(),camera_frame=np.stack(frames,1),
-            time_s=np.full(self.num_envs,self.sample_tick*self.physics_dt),generation=self.generation.copy(),tactile=self._contact_window())
+        # Read RGB only after a real render; cache retains capture time and pose.
+        if getattr(self,'_camera_cache',None) is None or self._sim_step_counter % self.cfg.sim.render_interval==0:
+            images=[];frames=[]
+            for c in self.cameras:
+                c.update(0.,force_recompute=True)
+                images.append(c.data.output['rgb'][...,:3].cpu().numpy().copy());frames.append(c.frame.cpu().numpy().copy())
+            self._camera_cache=dict(rgb=np.stack(images,1),camera_frame=np.stack(frames,1),
+                camera_time_s=np.full(self.num_envs,self.sample_tick*self.physics_dt),
+                camera_qpos=self.robot.data.joint_pos[:,self._perm_lab_to_canon].cpu().numpy().copy())
+        result=dict(**self._camera_cache,applied_commands=getattr(self,'_last_applied_commands',np.zeros((self.num_envs,29))),joint_targets_rad=getattr(self,'_last_joint_targets',np.zeros((self.num_envs,29))),qpos=self.robot.data.joint_pos[:,self._perm_lab_to_canon].cpu().numpy().copy(),
+            qvel=self.robot.data.joint_vel[:,self._perm_lab_to_canon].cpu().numpy().copy(),
+            time_s=np.full(self.num_envs,self.sample_tick*self.physics_dt),generation=self.generation.copy(),tactile=self._contact_window(),submit_wall_s=getattr(self,'_submit_wall_s',None))
+        result['packet_ready_wall_s']=time.monotonic()
+        return result
     def public_spec(self):
         return dict(generated_asset_files=[str(p) for p in self._object_urdf_paths],spawned_asset_files=[str(self._object_urdf_paths[i%len(self._object_urdf_paths)]) for i in range(self.num_envs)],joint_names=JOINT_NAMES_CANONICAL,joint_limits_rad=self.robot.data.soft_joint_pos_limits[0,self._perm_lab_to_canon].cpu().numpy().tolist(),
             native_action_delay_control_steps=list(range(self.cfg.domain_randomization.action_delay_max)),step_dt=self.step_dt,physics_dt=self.physics_dt,rig=self.rig,robot_base_pos=self.robot.cfg.init_state.pos,robot_base_rot=self.robot.cfg.init_state.rot,
@@ -171,14 +186,15 @@ class RGBTactilePlay(PlayEnv):
             d['cameraViewTransform']=view.T.ravel().tolist();result.append([d])
         return result
 
-def make_play(seed=1300000,num_envs=6,object_types=None):
+def make_play(seed=1300000,num_envs=1,object_types=None,device="cuda:0"):
     cfg=PlayEnvCfg();cfg.from_dict(yaml.safe_load((ROOT/'vendor/play2perfect/isaacsimenvs/cfg/task/Play.yaml').read_text()))
-    cfg.seed=seed;cfg.scene.num_envs=num_envs;cfg.scene.env_spacing=8.;cfg.sim.device='cpu'
+    cfg.sim.dt=1/120;cfg.decimation=2;cfg.sim.render_interval=12
+    cfg.seed=seed;cfg.scene.num_envs=num_envs;cfg.scene.env_spacing=8.;cfg.sim.device=device
     cfg.assets.robot_urdf=str(ROOT/'vendor/play2perfect/assets/urdf/kuka_sharpa_description/iiwa14_left_sharpa_adjusted_restricted.urdf')
     cfg.assets.table_urdf=str(ROOT/'vendor/play2perfect/assets/urdf/table_narrow.urdf')
     cfg.assets.handle_head_types=object_types or ['hammer','screwdriver','marker','spatula','eraser','brush']
     cfg.assets.num_assets_per_type=1;cfg.assets.shuffle_assets=False
     s=cfg.student_obs;s.enabled=False;s.image_modality='rgb';s.camera_backend='standard';s.image_width=s.image_input_width=448;s.image_height=s.image_input_height=252
     s.focal_length=40.;s.horizontal_aperture_offset=s.vertical_aperture_offset=0.
-    cfg.sim.render.rendering_mode='quality';cfg.sim.render.antialiasing_mode='Off'
+    cfg.sim.render.rendering_mode='performance';cfg.sim.render.antialiasing_mode='Off'
     return RGBTactilePlay(cfg)

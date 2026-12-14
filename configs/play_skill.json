@@ -1,14 +1,14 @@
 {
   "task": "Play reusable skill pretraining; no assembly evaluation",
-  "num_envs": 6,
+  "num_envs": 4,
   "prefix_steps": 480,
   "episode_steps": 1800,
   "implementation_metadata_not_overrides": {
     "physics_hz": 120,
     "control_hz": 60,
-    "decision_hz": 10,
+    "decision_hz": 60,
     "tactile_history_samples": 24,
-    "rollout_horizon_decisions": 5,
+    "rollout_horizon_decisions": 30,
     "reward_scale_into_ppo": 1.0,
     "gamma_per_0_1s": 0.99,
     "gae_lambda_per_0_1s": 0.95,
@@ -19,7 +19,8 @@
       "hold_per_s": 0.3,
       "goal_progress_per_m": 20.0,
       "goal_bonus": 3.0,
-      "drop": -2.0
+      "drop": -2.0,
+      "loaded_relative_motion_per_m": -10.0
     },
     "visible_object_material_rgb_linear": [
       0.025,
@@ -33,7 +34,29 @@
     "goal_error_tolerance_m": 0.025,
     "new_goal_min_error_m": 0.035,
     "source": "src/p2p_agent/play_skill.py and play_learning.py; constants recorded here, changed in source",
-    "random_initial_6d_goals": true
+    "random_initial_6d_goals": true,
+    "feature_dim": 136,
+    "short_goal_condition_dim": 6,
+    "short_goal_window_s": [
+      0.4,
+      0.6
+    ],
+    "rgb_hz": 10,
+    "initial_hand_exploration_std_max": 0.2,
+    "intent_dim": 4,
+    "intent_low_std_scale": 0.4,
+    "action_adapter_version": "transverse_pad_barycenter_v4_tracking",
+    "dynamics_timing_schema": "visual_interval_v2",
+    "isolated_cache_default": true,
+    "loaded_relative_motion_noise_margin_m": 0.008,
+    "observation_geometry_schema": "unclipped_rgb_workspace_v1",
+    "play_camera_rig": "play_workspace_rgb_v1"
   },
-  "execution_num_envs": 1
+  "execution_num_envs": 1,
+  "training_allocation": "A until repeated lawful held deliveries",
+  "prefix_max_steps": 960,
+  "rollout_transitions_per_active_env": 256,
+  "sim_device": "cuda:0",
+  "learner_device": "cuda:0",
+  "ppo_minibatch_size": 256
 }

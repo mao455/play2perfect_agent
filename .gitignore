@@ -14,3 +14,7 @@ outputs/final_review_20261212/archive.sha256
 # Private direct-handoff study archives; metadata and reports are versioned.
 outputs/direct_handoff_review_20261212/*.tar.gz
 outputs/direct_handoff_review_20261212/*.bundle
+
+# Large local 60 Hz trajectories/checkpoints stay local; selected receipts are explicit.
+outputs/play_60hz_20261213/
+outputs/play_60hz_20261214/

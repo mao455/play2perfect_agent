@@ -43,6 +43,19 @@ def rig_contract(name):
     return result
 
 
+def play_workspace_rig():
+    """Three RGB views with the support/lift volume inside the fixed side view.
+
+    The legacy side framing clips the support plane in executed Play episodes
+    (107/6520). This calibration is Play-only; old rig identities stay intact.
+    """
+    result=rig_contract('wrist_bracket_close')
+    result.update(version=6,name='play_workspace_rgb_v1',
+        fixed_views=(FIXED_CLOSE[0],((-1.2,-.12,1.4),(0.,0.,.62))),
+        framing_volume_m=[[-.25,.25],[-.20,.20],[.50,.80]])
+    return result
+
+
 def renderer_pose_ros(view_transform):
     """Replicator row-vector world->OpenGL view matrix to world ROS pose.
 

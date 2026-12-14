@@ -15,9 +15,11 @@ def object_blob(image,calibration,frames=None):
     contours,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
     contours=[c for c in contours if 8<cv2.contourArea(c)<15000]
     if not contours:return None
-    c=max(contours,key=cv2.contourArea);filled=np.zeros_like(mask);cv2.drawContours(filled,[c],0,1,-1)
+    filled=np.zeros_like(mask);cv2.drawContours(filled,contours,-1,1,-1)
+    # A hand can split this scene's single blue tool into several visible pieces.
+    # Discarding all but the largest piece changes the apparent object pose.
     ys,xs=np.nonzero(filled);coords=np.stack([xs,ys],1)
-    return {'points':coords,'center':coords.mean(0),'mask':filled.astype(bool),'area':len(xs),'red_valid':red_blob(image) is not None,'clipped':bool(xs.min()<=1 or ys.min()<=1 or xs.max()>=image.shape[1]-2 or ys.max()>=image.shape[0]-2)}
+    return {'components':len(contours),'points':coords,'center':coords.mean(0),'mask':filled.astype(bool),'area':len(xs),'red_valid':red_blob(image) is not None,'clipped':bool(xs.min()<=1 or ys.min()<=1 or xs.max()>=image.shape[1]-2 or ys.max()>=image.shape[0]-2)}
 
 
 def estimate_object(images,calibration,frames=None):
@@ -25,7 +27,9 @@ def estimate_object(images,calibration,frames=None):
     ps=[projection(c)[0] for c in calibration];pairs=[]
     for i,j in [(0,1),(0,2),(1,2)]:
         if blobs[i] is None or blobs[j] is None:continue
-        if 2 in (i,j) and blobs[2]['clipped']:continue
+        # A frame edge truncates a silhouette in any camera, including fixed
+        # cameras. Its visual hull is not a complete object measurement.
+        if blobs[i]['clipped'] or blobs[j]['clipped']:continue
         c=triangulate([blobs[k]['center'] for k in [i,j]],[ps[k] for k in [i,j]])
         if np.isfinite(c).all() and abs(c[0])<.4 and abs(c[1])<.35 and .45<c[2]<1.05:pairs.append((i,j,c))
     if not pairs:return None,blobs
@@ -54,3 +58,27 @@ def estimate_object(images,calibration,frames=None):
     e['confidence']*= (1. if e['pair']==[0,1] else np.exp(-max(0.,e['pair_disagreement_m']-.04)*10))
     e['clipped_views']=[b is not None and b['clipped'] for b in blobs]
     return e,blobs
+
+
+class AsyncGeometry:
+    """One in-flight RGB job per environment; no render/simulator access in worker."""
+    def __init__(self,states):
+        from concurrent.futures import ThreadPoolExecutor
+        self.pool=ThreadPoolExecutor(max_workers=2);self.jobs=[None]*len(states);self.frames=[None]*len(states)
+    def poll(self,index,generation):
+        job=self.jobs[index]
+        if job is None or not job['future'].done():return None
+        self.jobs[index]=None
+        if job['generation']!=generation:return None
+        e,blobs=job['future'].result()
+        return dict(estimate=e,blobs=blobs,time_s=job['time_s'],frame=job['frame'],wrist=job['wrist'])
+    def submit(self,index,state,packet):
+        key=tuple(packet['camera_frame'][index].tolist());generation=int(packet['generation'][index])
+        token=(generation,key)
+        if self.jobs[index] is not None or self.frames[index]==token:return
+        self.frames[index]=token
+        q=packet.get('camera_qpos',packet['qpos'])[index];fk=state.kin.fk(q)
+        cal=three_view_calibration(state.calibration,state.spec,fk)
+        stamp=float(packet.get('camera_time_s',packet['time_s'])[index])
+        self.jobs[index]=dict(future=self.pool.submit(estimate_object,packet['rgb'][index].copy(),cal,fk),generation=generation,time_s=stamp,frame=key,wrist=fk['iiwa14_link_7'].copy())
+    def close(self):self.pool.shutdown(wait=True,cancel_futures=True)

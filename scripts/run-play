@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export OMNI_KIT_ACCEPT_EULA=YES PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
+export OMNI_KIT_ACCEPT_EULA=YES PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd /home/CNS2025331827/docs/play2perfect_agent
-exec flock runs/simulator.lock /home/CNS2025331827/docs/bc+rl_RSS/.venv_isaacsim/bin/python -u scripts/play_experiment.py "$@"
+exec flock runs/simulator.lock /home/CNS2025331827/docs/bc+rl_RSS/.venv_isaacsim/bin/python -u scripts/play_experiment.py --policy-hz 60 "$@"
