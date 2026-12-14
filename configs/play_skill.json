@@ -1,6 +1,6 @@
 {
   "task": "Play reusable skill pretraining; no assembly evaluation",
-  "num_envs": 4,
+  "num_envs": 8,
   "prefix_steps": 480,
   "episode_steps": 1800,
   "implementation_metadata_not_overrides": {
@@ -58,5 +58,6 @@
   "rollout_transitions_per_active_env": 256,
   "sim_device": "cuda:0",
   "learner_device": "cuda:0",
-  "ppo_minibatch_size": 256
+  "ppo_minibatch_size": 256,
+  "ppo_rollout_max_transitions": 1024
 }

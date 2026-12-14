@@ -1,0 +1,12 @@
+{
+  "wall_s": 2597.9385188469896,
+  "controls": 179976,
+  "physics_samples": 359952,
+  "resets": 281,
+  "optimizer_steps": {
+    "A": 501,
+    "B": 0
+  },
+  "cycles": 44994,
+  "error": false
+}

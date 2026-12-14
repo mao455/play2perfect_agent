@@ -3,6 +3,7 @@ import hashlib
 import math
 import xml.etree.ElementTree as ET
 
+import numpy as np
 import torch
 
 
@@ -63,6 +64,22 @@ class EncoderKinematics:
                 progress = True
             if not progress:
                 raise ValueError("Unresolvable URDF tree")
+
+    def numpy(self,q):
+        """Batched CPU sensor FK; same public chain and Rodrigues equations."""
+        q=np.asarray(q);eye=np.eye(3,dtype=q.dtype)
+        if not hasattr(self,'_numpy_edges'):
+            self._numpy_edges=[]
+            for parent,child,xyz,rot,axis,index in self.edges:
+                x,y,z=axis.numpy();skew=np.array([[0,-z,y],[z,0,-x],[-y,x,0]],dtype=np.float32)
+                self._numpy_edges.append((parent,child,xyz.numpy(),rot.numpy(),skew,skew@skew,index))
+        poses={self.root:(np.zeros((len(q),3),dtype=q.dtype),np.broadcast_to(eye,(len(q),3,3)))}
+        for parent,child,xyz,rot,skew,skew2,index in self._numpy_edges:
+            p,r=poses[parent];pos=p+(r@xyz[...,None])[...,0];orient=r@rot
+            if index is not None:
+                angle=q[:,index,None,None];orient=orient@(eye+np.sin(angle)*skew+(1-np.cos(angle))*skew2)
+            poses[child]=(pos,orient)
+        return np.stack([poses[k][0] for k in self.links],1),np.stack([poses[k][1] for k in self.links],1)
 
     def __call__(self, q):
         eye = torch.eye(3, device=q.device, dtype=q.dtype).expand(len(q), 3, 3)

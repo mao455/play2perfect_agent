@@ -1,0 +1,64 @@
+{
+  "snapshot": "runs/109_play_60hz_gpu_parallel/legal_043200.npz",
+  "last_observation": {
+    "red_valid_views": [
+      false,
+      false,
+      false
+    ],
+    "visual_clipped_views": [
+      null,
+      null,
+      null
+    ],
+    "visual_pair": null,
+    "visual_candidate_time_s": 724.3,
+    "reference_credible": false,
+    "geometry_reason": "missing_or_stale_geometry",
+    "visual_source_frame": [
+      45,
+      45,
+      45
+    ],
+    "visual_time_s": 721.8,
+    "visual_age_s": 2.5833333333333712,
+    "reference_center_z_m": null,
+    "reference_low_z_m": null,
+    "valid": false,
+    "fresh": false,
+    "age_steps": 155,
+    "confidence": 0.0,
+    "center": [
+      0.07518272896076969,
+      -0.10480720451824259,
+      0.5349360613709316
+    ],
+    "size": [
+      0.10614202211267919,
+      0.06789199144462951,
+      0.024278538563682686
+    ],
+    "lift_m": 0.0,
+    "now_hold": false,
+    "ever_lift": false,
+    "opposed_load": false,
+    "contact_fingers": 4,
+    "tactile_samples_total": 514,
+    "tactile_new_samples": 2,
+    "near_min_m": 0.1861259340448011,
+    "goal_id": 0,
+    "goal": [
+      0.0,
+      0.0,
+      0.65
+    ],
+    "goal_error_m": 0.22255364497152597,
+    "arm_target_tracking_error_max_rad": 0.011362433433532715,
+    "arm_antiwindup_active": false
+  },
+  "blobs": [
+    null,
+    null,
+    null
+  ]
+}

@@ -24,4 +24,6 @@
 
 各run保存实际运行的`source/`、`source_hashes.json`、`request.json`、`timebase.json`、`training_allocation.json`和检查点；根目录后续改动不会热更新活跃进程。运行中的最新计数见STATUS所列run里的`heartbeat.json`、`attempt_summary.json`、`timing_summary.json`与`updates.jsonl`，STATUS是核验快照。
 
-2026-12-14：代码已支持显式CUDA物理与异步PPO、4个并行训练环境；CPU actor仍逐拍重新推理，120/60Hz时基不变。46项检查通过。实际运行、GPU利用率与恢复方式以STATUS/BUILD为准；16.67ms墙钟截止仍须单独核验，稀疏抬升候选不等于稳定成功。私有仓库为https://github.com/mao455/play2perfect_agent，历史快照保留在history、runs和outputs。
+2026-12-14：代码已支持显式CUDA物理与异步PPO、8个并行训练环境；CPU actor仍逐拍重新推理，120/60Hz时基不变。48项检查通过。实际运行、GPU利用率与恢复方式以STATUS/BUILD为准；16.67ms墙钟截止仍须单独核验，稀疏抬升候选不等于稳定成功。私有仓库为https://github.com/mao455/play2perfect_agent，历史快照保留在history、runs和outputs。
+
+当前加速版本110使用解析腕Jacobian、批量传感FK与合并传输，PPO每批最多1024个真实样本，保留尾部。正常训练吞吐及恢复方式以STATUS/BUILD为准。

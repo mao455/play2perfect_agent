@@ -64,7 +64,7 @@ class AsyncGeometry:
     """One in-flight RGB job per environment; no render/simulator access in worker."""
     def __init__(self,states):
         from concurrent.futures import ThreadPoolExecutor
-        self.pool=ThreadPoolExecutor(max_workers=2);self.jobs=[None]*len(states);self.frames=[None]*len(states)
+        self.pool=ThreadPoolExecutor(max_workers=min(4,len(states)));self.jobs=[None]*len(states);self.frames=[None]*len(states)
     def poll(self,index,generation):
         job=self.jobs[index]
         if job is None or not job['future'].done():return None

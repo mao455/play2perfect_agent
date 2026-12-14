@@ -37,9 +37,21 @@ class Kinematics:
         return frames
 
     def wrist_jacobian(self,q):
-        t=self.fk(q)['iiwa14_link_7'];j=np.zeros((6,7))
-        for k in range(7):
-            qp=q.copy();qp[k]+=1e-5;tp=self.fk(qp)['iiwa14_link_7']
-            j[:3,k]=(tp[:3,3]-t[:3,3])/1e-5
-            j[3:,k]=Rotation.from_matrix(tp[:3,:3]@t[:3,:3].T).as_rotvec()/1e-5
+        # Public URDF screw axes give the exact geometric Jacobian in one arm
+        # traversal. Finite differences previously traversed the whole hand 8x.
+        if not hasattr(self,'_wrist_chain'):
+            incoming={edge[3]:edge for edge in self.joints};chain=[];child='iiwa14_link_7'
+            while child!=self.base:
+                edge=incoming[child];chain.append(edge);child=edge[2]
+            self._wrist_chain=list(reversed(chain));self._joint_index={n:i for i,n in enumerate(self.names)}
+        t=self.base_t.copy();origins=[];axes=[];indices=[]
+        for name,kind,parent,child,origin,axis in self._wrist_chain:
+            t=t@origin
+            if kind in ('revolute','continuous'):
+                k=self._joint_index.get(name)
+                if k is not None and k<7:
+                    origins.append(t[:3,3].copy());axes.append(t[:3,:3]@axis);indices.append(k)
+                r=np.eye(4);r[:3,:3]=Rotation.from_rotvec(axis*(q[k] if k is not None else 0.)).as_matrix();t=t@r
+        j=np.zeros((6,7));axes=np.asarray(axes);origins=np.asarray(origins)
+        j[:3,indices]=np.cross(axes,t[:3,3]-origins).T;j[3:,indices]=axes.T
         return t,j

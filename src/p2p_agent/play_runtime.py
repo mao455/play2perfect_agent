@@ -98,23 +98,27 @@ class RGBTactilePlay(PlayEnv):
             self.scene.sensors['play_force_'+name]=sensor;self.contacts.append(sensor);self.contact_paths.append(expr)
 
     def _sample_kinematics_and_force(self):
-        # Snapshot the same physical sample before advancing; small URDF FK stays on CPU.
-        q=self.robot.data.joint_pos.detach().cpu().clone();pos,rot=self._fk(q)
-        force=torch.cat([s.data.net_forces_w for s in self.contacts],1).detach().cpu().clone()
-        valid=torch.isfinite(force).all(-1)&torch.isfinite(pos).all(-1)&torch.isfinite(rot).all(-1).all(-1)
-        force=torch.nan_to_num(force);local=rotate_force_to_link(force,rot)
-        self._samples.append({'force_w_N':force.cpu().numpy(),'force_local_N':local.cpu().numpy(),
-            'position_base_m':pos.cpu().numpy(),'rotation_base':rot.cpu().numpy(),
+        # Same physical instant, one host transfer for encoders + all five forces.
+        started=time.monotonic();q=self.robot.data.joint_pos
+        packed=torch.cat([q,torch.cat([s.data.net_forces_w for s in self.contacts],1).flatten(1)],1).detach().cpu().numpy()
+        copied=time.monotonic();pos,rot=self._fk.numpy(packed[:,:q.shape[1]])
+        force=packed[:,q.shape[1]:].reshape(self.num_envs,5,3)
+        valid=np.isfinite(force).all(-1)&np.isfinite(pos).all(-1)&np.isfinite(rot).all((-1,-2))
+        force=np.nan_to_num(force);local=(rot.swapaxes(-1,-2)@force[...,None])[...,0]
+        self._runtime_sections['sensor_host_transfer']+=copied-started
+        self._runtime_sections['sensor_fk_and_rotation']+=time.monotonic()-copied
+        self._samples.append({'force_w_N':force,'force_local_N':local,
+            'position_base_m':pos,'rotation_base':rot,
             'time_s':np.full(self.num_envs,self.sample_tick*self.physics_dt,dtype=np.float64),
-            'valid':valid.cpu().numpy(),'generation':self.generation.copy()})
+            'valid':valid,'generation':self.generation.copy()})
         self._samples=self._samples[-2:]
 
     def _contact_window(self):
         """Chronological two physics samples, FK and force sampled together."""
         if len(self._samples)<2:
-            q=self.robot.data.joint_pos.detach().cpu();pos,rot=self._fk(q)
+            q=self.robot.data.joint_pos.detach().cpu().numpy();pos,rot=self._fk.numpy(q)
             return dict(force_w_N=np.zeros((self.num_envs,2,5,3),np.float32),force_local_N=np.zeros((self.num_envs,2,5,3),np.float32),
-                position_base_m=np.repeat(pos.cpu().numpy()[:,None],2,1),rotation_base=np.repeat(rot.cpu().numpy()[:,None],2,1),
+                position_base_m=np.repeat(pos[:,None],2,1),rotation_base=np.repeat(rot[:,None],2,1),
                 time_s=np.full((self.num_envs,2),self.sample_tick*self.physics_dt),valid=np.zeros((self.num_envs,2,5),bool))
         result={k:np.stack([s[k] for s in self._samples],1) for k in ['force_w_N','force_local_N','position_base_m','rotation_base','time_s','valid']}
         for j,s in enumerate(self._samples):result['valid'][:,j]&=(s['generation']==self.generation)[:,None]
@@ -125,8 +129,8 @@ class RGBTactilePlay(PlayEnv):
         # No truth-conditioned impulse/curriculum/reward path. Native delay/PD intact.
         self._submit_wall_s=time.monotonic()
         apply_action_pipeline(self,actions)
-        self._last_applied_commands=self._applied_lab[:,self._perm_lab_to_canon].cpu().numpy().copy()
-        self._last_joint_targets=self._cur_targets[:,self._perm_lab_to_canon].cpu().numpy().copy()
+        packed=torch.stack([self._applied_lab[:,self._perm_lab_to_canon],self._cur_targets[:,self._perm_lab_to_canon]]).detach().cpu().numpy()
+        self._last_applied_commands=packed[0];self._last_joint_targets=packed[1]
     def _record_action_trace(self,actions,delay_idx,episode_start):
         # Actual robot command only; RNG/delay index is never exposed as an input.
         self._applied_lab=actions
@@ -154,22 +158,28 @@ class RGBTactilePlay(PlayEnv):
         a=np.asarray(action,dtype=np.float32)
         if a.shape!=(self.num_envs,29) or not np.isfinite(a).all():raise ValueError('Invalid action')
         self._sampling=True;self._samples=[];self.control_count+=self.num_envs
+        self._runtime_sections=dict(sensor_host_transfer=0.,sensor_fk_and_rotation=0.);native_started=time.monotonic()
         super().step(torch.as_tensor(np.clip(a,-1,1),device=self.device));self._sampling=False;self._sensor_age+=1
         if len(self._samples)!=2:raise RuntimeError('Expected exactly two physics samples per control')
+        self._runtime_sections['native_simulation_step']=time.monotonic()-native_started
         return self.packet()
     def packet(self):
+        # Combine small encoder transfers; values still come from this physics step.
+        started=time.monotonic()
+        joints=torch.stack([self.robot.data.joint_pos[:,self._perm_lab_to_canon],self.robot.data.joint_vel[:,self._perm_lab_to_canon]]).detach().cpu().numpy()
+        camera_started=time.monotonic()
         # Read RGB only after a real render; cache retains capture time and pose.
         if getattr(self,'_camera_cache',None) is None or self._sim_step_counter % self.cfg.sim.render_interval==0:
             images=[];frames=[]
             for c in self.cameras:
                 c.update(0.,force_recompute=True)
-                images.append(c.data.output['rgb'][...,:3].cpu().numpy().copy());frames.append(c.frame.cpu().numpy().copy())
-            self._camera_cache=dict(rgb=np.stack(images,1),camera_frame=np.stack(frames,1),
-                camera_time_s=np.full(self.num_envs,self.sample_tick*self.physics_dt),
-                camera_qpos=self.robot.data.joint_pos[:,self._perm_lab_to_canon].cpu().numpy().copy())
-        result=dict(**self._camera_cache,applied_commands=getattr(self,'_last_applied_commands',np.zeros((self.num_envs,29))),joint_targets_rad=getattr(self,'_last_joint_targets',np.zeros((self.num_envs,29))),qpos=self.robot.data.joint_pos[:,self._perm_lab_to_canon].cpu().numpy().copy(),
-            qvel=self.robot.data.joint_vel[:,self._perm_lab_to_canon].cpu().numpy().copy(),
+                images.append(c.data.output['rgb'][...,:3]);frames.append(c.frame)
+            self._camera_cache=dict(rgb=torch.stack(images,1).cpu().numpy(),camera_frame=torch.stack(frames,1).cpu().numpy(),
+                camera_time_s=np.full(self.num_envs,self.sample_tick*self.physics_dt),camera_qpos=joints[0].copy())
+        result=dict(**self._camera_cache,applied_commands=getattr(self,'_last_applied_commands',np.zeros((self.num_envs,29))),joint_targets_rad=getattr(self,'_last_joint_targets',np.zeros((self.num_envs,29))),qpos=joints[0],qvel=joints[1],
             time_s=np.full(self.num_envs,self.sample_tick*self.physics_dt),generation=self.generation.copy(),tactile=self._contact_window(),submit_wall_s=getattr(self,'_submit_wall_s',None))
+        self._runtime_sections=getattr(self,'_runtime_sections',{})
+        self._runtime_sections.update(packet_joints=camera_started-started,packet_camera_and_tactile=time.monotonic()-camera_started)
         result['packet_ready_wall_s']=time.monotonic()
         return result
     def public_spec(self):

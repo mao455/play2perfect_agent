@@ -1,22 +1,20 @@
 # 当前运行与恢复
 
-唯一请求：REQUEST.60hz.20261213.zh-CN.txt。先读STATUS并核实实际PID、heartbeat、receipt。共享Python只读使用，禁止改包、其他项目或真机；runs/simulator.lock只串行化本项目模拟器，禁止旁路重复排队。
+唯一请求REQUEST.60hz.20261213.zh-CN.txt；长期边界见根AGENTS。当前110：runs/110_play_60hz_fast_parallel，PID2484695、launcher2484694，8个A环境，CUDA物理及异步CUDA PPO，无cycle上限。109已合作保存退出、receipt.error=false；110从109/latest.pt恢复权重和Adam，已产生自己的latest.pt。48项检查通过，实跑更新与时基通过；墙钟16.67ms截止仍未达。
 
-当前109：runs/109_play_60hz_gpu_parallel，PID2475054、launcher2475053，4个A环境、CUDA物理及异步CUDA PPO，无cycle上限。108已合作保存退出，receipt.error=false；109从108/latest.pt恢复兼容模型与优化器，已产生自己的latest.pt。代码检查46 passed，真实CUDA更新已发生，60Hz模拟时基通过；墙钟实时性未达标，详见STATUS。
+入口scripts/run-play（scripts/run、train/run转向它）。默认训练8环境、执行1环境，--sim-device cuda:0、--learner-device cuda:0，独立缓存。共享Python只读，不安装或改包，不操作其他项目/真机。runs/simulator.lock仅串行化本项目，不得在活跃作业旁排队第二个模拟器。
 
-实际入口scripts/run-play（scripts/run、train/run转向它），默认训练4环境/执行1环境、独立缓存、--sim-device cuda:0与--learner-device cuda:0。设备不可用时报错，不静默回CPU。PPO每实际分配环境256条转移，minibatch256、3个epoch；停止剩余样本走相同学习器。CPU actor及合法FK保留逐拍低延迟路径。
-
-必要修复部署先核对109的PID/cmdline，再写109/STOP请求拍边界保存退出；等待receipt.error=false、PID退出、latest.pt存在，随后才用全新目录恢复。不得把停止/检查通过视为学成。
+必要修复部署先核对110的PID/cmdline，再写110/STOP合作保存；等receipt.error=false、PID退出、latest.pt存在后，用全新目录恢复。停止/保存/检查通过不代表学成。
 
 ```bash
 cd /home/CNS2025331827/docs/play2perfect_agent
-# 仅在109已退出、latest.pt存在且NEW目录不存在时
-scripts/run-play --out runs/NEW --mode train --num-envs 4 --sim-device cuda:0 --learner-device cuda:0 --isolated-cache --checkpoint runs/109_play_60hz_gpu_parallel/latest.pt
+# 仅在110已退出、latest.pt存在且NEW目录不存在时
+scripts/run-play --out runs/NEW --mode train --num-envs 8 --sim-device cuda:0 --learner-device cuda:0 --isolated-cache --checkpoint runs/110_play_60hz_fast_parallel/latest.pt
 ```
 
-所有新run冻结源码/配置/请求与哈希，根文件修改不会自动进入运行中作业。120Hz物理/60Hz控制、双actor与训练采样、24触觉历史、两次物理新增样本均启动断言并逐拍核查。timebase.json包含实际设备；updates.jsonl包含learner_device、实际样本数、条件重放与触觉梯度；timing_summary按最近3600拍给墙钟分位与累计超期，完整历史在timing.jsonl。
+新run冻结源码、配置、请求与哈希，根文件修改不自动进入活跃进程。时基120Hz物理/60Hz控制与双actor/训练采样，24个触觉物理样本，每拍新增两次。默认每角色256×环境数的PPO目标受1024上限约束；minibatch256，整批取样、尾部保留，停止残余仍走同一学习器。CPU actor在拍边界接收完整权重和Adam快照，GPU学习不会修改正在推理的模型。
 
-085仅复用兼容部分，不回放10Hz样本。后续136特征、intent_dim=4模型兼容时恢复Adam；视觉/动力学语义变化时按元数据重建，所有恢复都重新采样。gamma=.99、lambda=.95以0.1秒为基准，仅GAE按duration/.1换算一次。绝对指位不除六，原生平滑/延迟不重复换算。
+085仅复用兼容部分，不回放10Hz样本。后续136特征、intent_dim=4模型兼容时恢复Adam；语义不匹配的动力学按元数据重建，恢复都重新采样。gamma=.99、lambda=.95以0.1秒为基准，只在GAE按duration/.1换算一次。绝对指位不除六，原生平滑和延迟不重复换算。
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ../bc+rl_RSS/.venv_isaacsim/bin/python -m pytest tests -q
@@ -24,6 +22,6 @@ PYTHONPATH=src ../bc+rl_RSS/.venv_isaacsim/bin/python scripts/audit_play_60hz.py
 PYTHONPATH=src ../bc+rl_RSS/.venv_isaacsim/bin/python scripts/diagnose_play_load.py runs/ACTIVE --out outputs/play_60hz_20261214/ACTIVE --loaded-up
 ```
 
-first_lift保存的是候选，必须结合RGB、真实指令/FK/载荷及实际回报判断；未知和未触达不能记失败。历史106→107→108→109的权重、轨迹和报告原样保留，不回流终测。当前实际GPU占用提高，但有效尝试/分钟与墙钟截止仍是待解决问题。
+timebase包含实际设备，updates包含实际PPO样本、触觉梯度和条件重放，timing_summary保留最近3600拍分位及累计漏槽/连续超期；runtime_*分段区分传输、传感FK、原生模拟器、相机打包。连续因果证明按每个真正进入A训练的环境记录。first_lift仅是候选，必须读RGB、实际命令/FK/载荷与奖励。
 
-2026-12-14用户已明确授权私有GitHub上传，origin指向mao455/play2perfect_agent；仅提交相关代码、配置、文档和精选小型回执。提交前核查isPrivate=true及暂存文件，禁止git add .吞入大体积outputs，禁止公开发布。
+历史106→107→108→109→110原样保留，不回流终测。2026-12-14用户明确授权私有GitHub同步，origin为mao455/play2perfect_agent；仅添加相关代码、配置、文档与精选小型证据，核实private后推送。大型轨迹、视频、权重留本机。

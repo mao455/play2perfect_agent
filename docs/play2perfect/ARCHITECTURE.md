@@ -28,4 +28,6 @@ reward_timing_schema=loaded_relative_motion_v1：带载试提的相对位移反�
 
 ## CUDA 与控制线程分工（2026-12-14）
 
-配置显式指定 sim_device 与 learner_device（默认 cuda:0），训练默认4个环境，执行默认1个。物理/控制/actor仍为120/60/60Hz；CPU actor每拍使用最新合法反馈。异步PPO独立CUDA模型处理每环境256条样本，minibatch256，三个epoch；模型和Adam完整快照转CPU后在拍边界发布。停止时剩余合法样本也由同一学习器更新。CPU FK只用同一物理拍的编码器/合力快照，避免小URDF运算触发大量GPU小核。两次物理采样、时戳、24样本历史及概率条件不变。禁止CUDA不可用时静默回退。实际启用及吞吐以timebase和updates记录为准。
+配置显式指定 sim_device 与 learner_device（默认 cuda:0），训练默认8个环境，执行默认1个。物理/控制/actor仍为120/60/60Hz；CPU actor每拍使用最新合法反馈。异步PPO独立CUDA模型处理每环境256条样本，minibatch256，三个epoch；模型和Adam完整快照转CPU后在拍边界发布。停止时剩余合法样本也由同一学习器更新。CPU FK只用同一物理拍的编码器/合力快照，避免小URDF运算触发大量GPU小核。两次物理采样、时戳、24样本历史及概率条件不变。禁止CUDA不可用时静默回退。实际启用及吞吐以timebase和updates记录为准。
+
+2026-12-14加速：腕部Jacobian从8次整手差分FK改为公开URDF螺旋轴的单次手臂遍历；触觉FK批量NumPy计算，合并同拍编码器/五指合力到主机的传输。RGB、指令/目标、q/qvel各自批量传输；每拍仍两次物理取样。新增runtime_*分段耗时。训练默认8环境，异步RGB最多4线程；PPO最多1024条/批，整批切分保留尾部真实样本，minibatch256。物理、策略时基及奖励保持。

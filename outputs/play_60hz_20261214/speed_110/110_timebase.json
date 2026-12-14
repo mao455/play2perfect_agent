@@ -1,0 +1,22 @@
+{
+  "sim_device": "cuda:0",
+  "learner_device": "cuda:0",
+  "actor_device": "cpu",
+  "num_envs": 8,
+  "physics_hz": 120,
+  "control_hz": 60,
+  "decision_hz": 60,
+  "training_hz": 60,
+  "dt_s": 0.016666666666666666,
+  "physics_per_control": 2,
+  "tactile_history_samples": 24,
+  "gamma": 0.9983263461476896,
+  "gamma_lambda": 0.989828148422558,
+  "discount_reference_s": 0.1,
+  "native_smoothing": "ActionCfg(arm_moving_average=0.1, hand_moving_average=0.1, dof_speed_scale=1.5)",
+  "native_delay_s": [
+    0,
+    0.016666666666666666,
+    0.03333333333333333
+  ]
+}

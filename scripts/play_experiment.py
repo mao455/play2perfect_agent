@@ -106,7 +106,7 @@ try:
  epstep=np.zeros(env.num_envs,int);epid=np.zeros(env.num_envs,int);totals=[collections.Counter() for _ in states];events=[collections.Counter() for _ in states];first=[set() for _ in states]
  maxlift=np.zeros(env.num_envs);holdsteps=np.zeros(env.num_envs,int);near=np.zeros(env.num_envs,int);validsteps=np.zeros(env.num_envs,int);contactsteps=np.zeros(env.num_envs,int)
  roles=['A' for i in range(env.num_envs)]
- write('training_allocation.json',dict(active_envs={'A':env.num_envs,'B':0},rollout_transitions_per_active_env=defaults['rollout_transitions_per_active_env'],A_update_target=defaults['rollout_transitions_per_active_env']*env.num_envs,B_update_target=None))
+ write('training_allocation.json',dict(active_envs={'A':env.num_envs,'B':0},rollout_transitions_per_active_env=defaults['rollout_transitions_per_active_env'],A_update_target=min(defaults['ppo_rollout_max_transitions'],defaults['rollout_transitions_per_active_env']*env.num_envs),B_update_target=None))
  while not a.cycles or cycle<a.cycles:
   if (out/'STOP').exists():break
   tick_started=time.monotonic();between_ticks=0. if previous_tick_finished is None else tick_started-previous_tick_finished;sections={'between_ticks':between_ticks};actor_started=tick_started;obs_times=packet['time_s'].copy();obs_arrival=packet.get('packet_ready_wall_s',tick_started);physics_before=env.physics_count;control_before=env.control_count
@@ -150,7 +150,7 @@ try:
    submit_wall=time.monotonic();sections['command_mapping']=submit_wall-command_started
    append('executed_controls.jsonl',{'cycle':cycle,'observation_id':cycle,'actor_call_ids':actor_calls,'control_in_cycle':control,'control_index_before':env.control_count,'time_s':packet['time_s'],'qpos_before':packet['qpos'],'qvel_before':packet['qvel'],
       'camera_frame_before':packet['camera_frame'],'commands':np.stack(commands),'episode_ids':epid.copy(),'episode_steps_before':epstep.copy(),'roles':roles,'prefix':warm.copy()})
-   step_started=time.monotonic();packet=env.step_legal(np.stack(commands));submit_wall=packet['submit_wall_s'];epstep+=1;sections['simulator_step_and_packet']=time.monotonic()-step_started;observe_started=time.monotonic()
+   step_started=time.monotonic();packet=env.step_legal(np.stack(commands));submit_wall=packet['submit_wall_s'];epstep+=1;sections['simulator_step_and_packet']=time.monotonic()-step_started;sections.update({'runtime_'+k:v for k,v in env._runtime_sections.items()});observe_started=time.monotonic()
    for i,s in enumerate(states):
     s.observe(packet,i,vision=False,visual_result=geometry.poll(i,int(packet['generation'][i])));geometry.submit(i,s,packet);s.last_action=packet.get('applied_commands',np.stack(commands))[i].copy()
     if not warm[i]:
@@ -218,8 +218,8 @@ try:
    result=learner.poll()
    if result is not None:publish(result)
    for key in ['A','B']:
-    target=defaults['rollout_transitions_per_active_env']*max(1,roles.count(key))
-    if len(buffers[key])>=target and learner.submit(key,buffers[key]):buffers[key]=[]
+    target=min(defaults['ppo_rollout_max_transitions'],defaults['rollout_transitions_per_active_env']*max(1,roles.count(key)))
+    if len(buffers[key])>=target and learner.submit(key,buffers[key][:target]):buffers[key]=buffers[key][target:]
    if cycle%120==0:
     ds=dynamics.fit(rng);append('dynamics.jsonl',ds)
    if result is not None:save('latest.pt')
